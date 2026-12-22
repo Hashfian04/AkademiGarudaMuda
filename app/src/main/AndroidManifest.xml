@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name=".AkademiGarudaApp"
+        android:allowBackup="true"
+        android:icon="@drawable/ic_sports_soccer"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_sports_soccer"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AkademiGarudaMuda">
+
+        <!-- Launcher: LoginActivity -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Modul Admin -->
+        <activity
+            android:name=".ui.admin.DashboardAdminActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.admin.DaftarPemainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustPan" />
+        <activity
+            android:name=".ui.admin.FormPemainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.admin.KelolaPelatihActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".ui.admin.KelolaTimActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <!-- Modul Jadwal (Admin & Pelatih) -->
+        <activity
+            android:name=".ui.jadwal.DaftarJadwalActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.jadwal.FormJadwalActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Modul Pelatih -->
+        <activity
+            android:name=".ui.pelatih.DashboardPelatihActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.pelatih.InputPenilaianActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Modul Pemain & Orang Tua -->
+        <activity
+            android:name=".ui.pemain.BerandaPemainOrtuActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.pemain.PerkembanganPemainActivity"
+            android:exported="false" />
+
+    </application>
+
+</manifest>

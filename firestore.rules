@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== Helper Functions =====
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && currentUserDoc().data.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isPelatih() {
+      return hasRole('pelatih');
+    }
+
+    function isPemain() {
+      return hasRole('pemain');
+    }
+
+    function isOrtu() {
+      return hasRole('ortu');
+    }
+
+    // ===== Collection: users =====
+    // - Pengguna dapat membaca dokumen dirinya sendiri
+    // - Admin dapat membaca & mengelola semua dokumen user
+    // - Pelatih dapat membaca data user (nama pemain / orang tua)
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin() || isPelatih());
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ===== Collection: pelatih =====
+    // - Semua pengguna login dapat melihat profil pelatih (untuk menampilkan nama pelatih)
+    // - Hanya Admin yang dapat menambah, mengubah, atau menghapus pelatih
+    match /pelatih/{pelatihId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ===== Collection: tim =====
+    // - Semua pengguna login dapat melihat daftar tim
+    // - Hanya Admin yang dapat mengelola tim
+    match /tim/{timId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ===== Collection: pemain =====
+    // - Admin & Pelatih dapat membaca semua data pemain
+    // - Pemain hanya dapat membaca datanya sendiri (user_id == uid)
+    // - Orang tua hanya dapat membaca data anaknya (ortu_id == uid)
+    // - Hanya Admin yang dapat CRUD pemain
+    match /pemain/{pemainId} {
+      allow read: if isAdmin()
+                  || isPelatih()
+                  || (isPemain() && resource.data.user_id == request.auth.uid)
+                  || (isOrtu() && resource.data.ortu_id == request.auth.uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ===== Collection: jadwal =====
+    // - Semua pengguna login dapat melihat jadwal
+    // - Admin & Pelatih dapat menambah/mengubah jadwal
+    // - Hanya Admin yang dapat menghapus jadwal
+    match /jadwal/{jadwalId} {
+      allow read: if isSignedIn();
+      allow create, update: if isAdmin() || isPelatih();
+      allow delete: if isAdmin();
+    }
+
+    // ===== Collection: penilaian =====
+    // - Admin & Pelatih dapat membaca semua penilaian
+    // - Pemain dapat membaca penilaian dirinya sendiri
+    // - Orang tua dapat membaca penilaian anaknya
+    // - Pelatih & Admin dapat membuat/mengubah penilaian (validasi rentang skor 1-100)
+    // - Hanya Admin yang dapat menghapus penilaian
+    match /penilaian/{penilaianId} {
+      allow read: if isAdmin()
+                  || isPelatih()
+                  || (isSignedIn() && isOwnerOrParentOfPlayer(resource.data.pemain_id));
+      allow create, update: if (isPelatih() || isAdmin())
+                            && isValidScore(request.resource.data.teknik)
+                            && isValidScore(request.resource.data.fisik)
+                            && isValidScore(request.resource.data.disiplin);
+      allow delete: if isAdmin();
+    }
+
+    function isOwnerOrParentOfPlayer(pemainId) {
+      let player = get(/databases/$(database)/documents/pemain/$(pemainId)).data;
+      return player.user_id == request.auth.uid || player.ortu_id == request.auth.uid;
+    }
+
+    function isValidScore(score) {
+      return score is number && score >= 1 && score <= 100;
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "624715816542",
+    "project_id": "akademi-garuda-muda",
+    "storage_bucket": "akademi-garuda-muda.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:624715816542:android:71708c860b2a9363041ecf",
+        "android_client_info": {
+          "package_name": "id.akademigaruda.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvmMEely9wghRQROXIxPuqn177uHD1FHE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

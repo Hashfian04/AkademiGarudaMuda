@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Akademi Garuda Muda</string>
+    <string name="tagline">Sistem Manajemen Akademi Sepak Bola</string>
+
+    <!-- Login -->
+    <string name="login_title">Selamat Datang</string>
+    <string name="login_subtitle">Masuk ke portal Akademi Garuda Muda</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_password">Kata Sandi</string>
+    <string name="btn_login">Masuk</string>
+    <string name="login_error_empty">Email dan kata sandi wajib diisi</string>
+    <string name="login_error_email">Format email tidak valid</string>
+    <string name="login_error_failed">Email atau kata sandi tidak sesuai</string>
+    <string name="login_error_no_role">Akun belum memiliki peran (role) di sistem. Hubungi admin.</string>
+    <string name="login_error_firebase_missing">Konfigurasi Firebase (google-services.json) belum terpasang di folder app/.</string>
+    <string name="logout_title">Keluar Akun</string>
+    <string name="logout_confirm">Apakah Anda yakin ingin keluar dari Akademi Garuda Muda?</string>
+    <string name="action_logout">Keluar</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_save">Simpan</string>
+
+    <!-- Admin Dashboard -->
+    <string name="admin_subtitle">Panel Admin Akademi</string>
+    <string name="summary_title">Ringkasan Akademi</string>
+    <string name="season_badge">Musim 2026</string>
+    <string name="stat_pemain">Pemain</string>
+    <string name="stat_pemain_sub">Aktif terdaftar</string>
+    <string name="stat_pelatih">Pelatih</string>
+    <string name="stat_pelatih_sub">Berlisensi resmi</string>
+    <string name="stat_tim">Tim</string>
+    <string name="stat_tim_sub">U-9 hingga U-17</string>
+    <string name="stat_jadwal">Jadwal Pekan</string>
+    <string name="stat_jadwal_sub">Sesi minggu ini</string>
+    <string name="menu_title">Menu Utama</string>
+    <string name="menu_pemain">Kelola Pemain</string>
+    <string name="menu_pemain_sub">Daftar, posisi &amp; nomor</string>
+    <string name="menu_pelatih">Kelola Pelatih</string>
+    <string name="menu_pelatih_sub">Akun &amp; lisensi pelatih</string>
+    <string name="menu_tim">Kelola Tim</string>
+    <string name="menu_tim_sub">Kelompok umur &amp; skuad</string>
+    <string name="menu_jadwal">Kelola Jadwal</string>
+    <string name="menu_jadwal_sub">Latihan &amp; laga pekan ini</string>
+    <string name="upcoming_session">Sesi Terdekat</string>
+
+    <!-- Bottom Nav -->
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_pemain">Pemain</string>
+    <string name="nav_pelatih">Pelatih</string>
+    <string name="nav_tim">Tim</string>
+    <string name="nav_jadwal">Jadwal</string>
+    <string name="nav_penilaian">Penilaian</string>
+    <string name="nav_perkembangan">Perkembangan</string>
+
+    <!-- Daftar & Form Pemain -->
+    <string name="title_daftar_pemain">Daftar Pemain</string>
+    <string name="hint_search_pemain">Cari nama, posisi, atau nomor…</string>
+    <string name="filter_semua">Semua</string>
+    <string name="title_form_pemain">Form Pemain</string>
+    <string name="label_nama_pemain">Nama Pemain</string>
+    <string name="label_email_akun">Email Akun</string>
+    <string name="label_tgl_lahir">Tanggal Lahir</string>
+    <string name="label_no_punggung">Nomor Punggung</string>
+    <string name="label_posisi">Posisi</string>
+    <string name="label_tim">Tim</string>
+    <string name="label_ortu">Akun Orang Tua / Wali</string>
+    <string name="btn_simpan_pemain">Simpan Pemain</string>
+    <string name="btn_hapus_pemain">Hapus Pemain</string>
+
+    <!-- Kelola Pelatih -->
+    <string name="title_kelola_pelatih">Kelola Pelatih</string>
+    <string name="subtitle_kelola_pelatih">Manajemen akun &amp; lisensi pelatih</string>
+    <string name="label_nama_pelatih">Nama Pelatih</string>
+    <string name="label_no_hp">Nomor HP / WhatsApp</string>
+    <string name="label_lisensi">Lisensi Kepelatihan</string>
+    <string name="btn_simpan_pelatih">Simpan Pelatih</string>
+    <string name="header_pelatih_aktif">Daftar Pelatih Aktif</string>
+
+    <!-- Kelola Tim -->
+    <string name="title_kelola_tim">Kelola Tim</string>
+    <string name="subtitle_kelola_tim">Kelompok umur &amp; penugasan pelatih</string>
+    <string name="label_nama_tim">Nama Tim</string>
+    <string name="label_kelompok_umur">Kelompok Umur</string>
+    <string name="label_pelatih_tim">Pelatih Kepala</string>
+    <string name="btn_simpan_tim">Simpan Tim</string>
+    <string name="header_tim_aktif">Daftar Tim Aktif</string>
+
+    <!-- Jadwal -->
+    <string name="title_daftar_jadwal">Daftar Jadwal</string>
+    <string name="subtitle_daftar_jadwal">Latihan &amp; pertandingan akademi</string>
+    <string name="title_form_jadwal">Form Jadwal</string>
+    <string name="label_jenis_kegiatan">Jenis Kegiatan</string>
+    <string name="jenis_latihan">Latihan</string>
+    <string name="jenis_pertandingan">Pertandingan</string>
+    <string name="label_tanggal">Tanggal</string>
+    <string name="label_jam">Jam</string>
+    <string name="label_lokasi">Lokasi / Lapangan</string>
+    <string name="btn_simpan_jadwal">Simpan Jadwal</string>
+    <string name="btn_hapus_jadwal">Hapus Jadwal</string>
+
+    <!-- Pelatih Dashboard & Penilaian -->
+    <string name="title_dashboard_pelatih">Dashboard Pelatih</string>
+    <string name="label_jadwal_terdekat">Jadwal Terdekat</string>
+    <string name="action_lihat_semua">Lihat semua</string>
+    <string name="btn_nilai">Nilai</string>
+    <string name="title_input_penilaian">Input Penilaian</string>
+    <string name="label_tanggal_penilaian">Tanggal Penilaian</string>
+    <string name="label_sesi_opsional">Sesi Jadwal (Opsional)</string>
+    <string name="label_skor_title">Skor Penilaian (1–100)</string>
+    <string name="label_teknik">Teknik</string>
+    <string name="label_fisik">Fisik</string>
+    <string name="label_disiplin">Disiplin</string>
+    <string name="label_catatan_pelatih">Catatan Pelatih</string>
+    <string name="btn_simpan_penilaian">Simpan Penilaian</string>
+
+    <!-- Pemain & Orang Tua -->
+    <string name="portal_pemain_ortu">Portal Orang Tua &amp; Pemain</string>
+    <string name="label_pilih_anak">Pilih Profil Anak</string>
+    <string name="label_nilai_terbaru">Nilai Terbaru</string>
+    <string name="action_lihat_grafik">Lihat grafik</string>
+    <string name="title_perkembangan_pemain">Perkembangan Pemain</string>
+    <string name="subtitle_perkembangan">Tren skor 3 bulan terakhir</string>
+    <string name="header_riwayat_penilaian">Riwayat Penilaian &amp; Catatan</string>
+    <string name="empty_jadwal">Belum ada jadwal terdaftar</string>
+    <string name="empty_pemain">Belum ada pemain yang sesuai</string>
+    <string name="empty_pelatih">Belum ada pelatih terdaftar</string>
+    <string name="empty_tim">Belum ada tim terdaftar</string>
+    <string name="empty_penilaian">Belum ada data penilaian</string>
+</resources>

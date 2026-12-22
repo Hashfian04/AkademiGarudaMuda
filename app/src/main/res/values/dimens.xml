@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing tokens matching HTML mockup -->
+    <dimen name="gutter_xs">4dp</dimen>
+    <dimen name="gutter_sm">8dp</dimen>
+    <dimen name="gutter_md">12dp</dimen>
+    <dimen name="gutter_lg">16dp</dimen>
+    <dimen name="gutter_xl">24dp</dimen>
+    <dimen name="section_gap">24dp</dimen>
+    <dimen name="page_margin">16dp</dimen>
+
+    <!-- Border Radius tokens -->
+    <dimen name="radius_sm">8dp</dimen>
+    <dimen name="radius_md">12dp</dimen>
+    <dimen name="radius_lg">16dp</dimen>
+    <dimen name="radius_xl">24dp</dimen>
+    <dimen name="radius_full">999dp</dimen>
+
+    <!-- Component Sizes -->
+    <dimen name="avatar_sm">36dp</dimen>
+    <dimen name="avatar_md">40dp</dimen>
+    <dimen name="avatar_lg">48dp</dimen>
+    <dimen name="avatar_xl">64dp</dimen>
+    <dimen name="icon_box_md">44dp</dimen>
+    <dimen name="touch_target">48dp</dimen>
+    <dimen name="card_stroke">1dp</dimen>
+    <dimen name="card_elevation">1dp</dimen>
+    <dimen name="fab_margin">16dp</dimen>
+    <dimen name="bottom_list_padding">96dp</dimen>
+</resources>

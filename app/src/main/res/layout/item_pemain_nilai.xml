@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Widget.Garuda.Card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/gutter_md"
+    android:clickable="true"
+    android:focusable="true"
+    app:rippleColor="@color/surface_container_high">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/gutter_lg">
+
+        <TextView
+            android:id="@+id/tvAvatar"
+            style="@style/TextAppearance.Garuda.TitleMd"
+            android:layout_width="@dimen/avatar_lg"
+            android:layout_height="@dimen/avatar_lg"
+            android:background="@drawable/bg_circle"
+            android:gravity="center"
+            android:textColor="@color/on_primary_container"
+            tools:text="RP" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/gutter_md"
+            android:layout_marginEnd="@dimen/gutter_sm"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvNama"
+                style="@style/TextAppearance.Garuda.TitleMd"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Rizky Pratama" />
+
+            <TextView
+                android:id="@+id/tvMeta"
+                style="@style/TextAppearance.Garuda.BodySm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                tools:text="Penyerang • #10" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/btnNilai"
+            style="@style/TextAppearance.Garuda.LabelMd"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill"
+            android:backgroundTint="@color/primary_container"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp"
+            android:text="@string/btn_nilai"
+            android:textColor="@color/on_primary_container" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
