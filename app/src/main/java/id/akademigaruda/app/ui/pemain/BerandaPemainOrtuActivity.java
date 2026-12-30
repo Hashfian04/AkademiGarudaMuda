@@ -8,13 +8,13 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-
-import com.google.android.material.chip.Chip;
+import androidx.recyclerview.widget.LinearLayoutManager;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import id.akademigaruda.app.R;
+import id.akademigaruda.app.adapter.AnakAdapter;
 import id.akademigaruda.app.databinding.ActivityBerandaPemainOrtuBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Jadwal;
@@ -33,6 +33,7 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
     private AcademyRepository repository;
     private SessionManager session;
 
+    private AnakAdapter anakAdapter;
     private final List<Pemain> pemainList = new ArrayList<>();
     private Pemain selectedPemain;
 
@@ -45,26 +46,46 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
         repository = new AcademyRepository();
         session = new SessionManager(this);
 
+        binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
+
         if (session.isOrtu()) {
             binding.tvSubtitle.setText("Portal Orang Tua • " + session.getNama());
+            binding.bottomNav.setVisibility(View.GONE);
+            binding.bottomDivider.setVisibility(View.GONE);
+            binding.sectionOrtu.setVisibility(View.VISIBLE);
+            binding.sectionPemain.setVisibility(View.GONE);
+
+            anakAdapter = new AnakAdapter(child -> {
+                Intent intent = new Intent(this, PerkembanganPemainActivity.class);
+                intent.putExtra(Constants.EXTRA_PEMAIN_ID, child.getId());
+                intent.putExtra(Constants.EXTRA_PEMAIN_NAMA, child.getNama());
+                intent.putExtra(Constants.EXTRA_PEMAIN_TIM, child.getNamaTim());
+                startActivity(intent);
+            });
+            binding.rvAnakList.setLayoutManager(new LinearLayoutManager(this));
+            binding.rvAnakList.setAdapter(anakAdapter);
         } else {
             binding.tvSubtitle.setText("Portal Pemain • " + session.getNama());
-        }
+            binding.bottomNav.setVisibility(View.VISIBLE);
+            binding.bottomDivider.setVisibility(View.VISIBLE);
+            binding.sectionOrtu.setVisibility(View.GONE);
+            binding.sectionPemain.setVisibility(View.VISIBLE);
 
-        binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
-        binding.tvLihatGrafik.setOnClickListener(v -> openPerkembangan());
-        binding.cardNilai.setOnClickListener(v -> openPerkembangan());
+            binding.tvLihatGrafik.setOnClickListener(v -> openPerkembangan());
+            binding.cardNilai.setOnClickListener(v -> openPerkembangan());
+            setupBottomNav();
+        }
 
         binding.swipeRefresh.setColorSchemeResources(R.color.primary);
         binding.swipeRefresh.setOnRefreshListener(this::loadPlayers);
-
-        setupBottomNav();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        binding.bottomNav.setSelectedItemId(R.id.nav_pemain_beranda);
+        if (!session.isOrtu()) {
+            binding.bottomNav.setSelectedItemId(R.id.nav_pemain_beranda);
+        }
         loadPlayers();
     }
 
@@ -105,33 +126,21 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
                     public void onSuccess(List<Pemain> data) {
                         pemainList.clear();
                         pemainList.addAll(data);
+                        binding.swipeRefresh.setRefreshing(false);
+
+                        if (session.isOrtu()) {
+                            anakAdapter.submitList(pemainList);
+                            binding.tvEmptyOrtu.setVisibility(pemainList.isEmpty() ? View.VISIBLE : View.GONE);
+                            return;
+                        }
+
                         if (pemainList.isEmpty()) {
-                            binding.swipeRefresh.setRefreshing(false);
-                            binding.sectionPilihAnak.setVisibility(View.GONE);
-                            binding.cardProfilAnak.setVisibility(View.GONE);
                             binding.tvSchedTitle.setText("Profil pemain belum terhubung");
                             binding.tvSchedLoc.setText("Hubungi admin akademi untuk menautkan akun.");
                             return;
                         }
 
-                        Pemain matched = null;
-                        if (selectedPemain != null && selectedPemain.getId() != null) {
-                            for (Pemain item : pemainList) {
-                                if (selectedPemain.getId().equals(item.getId())) {
-                                    matched = item;
-                                    break;
-                                }
-                            }
-                        }
-                        selectedPemain = matched != null ? matched : pemainList.get(0);
-
-                        if (session.isOrtu()) {
-                            binding.sectionPilihAnak.setVisibility(View.VISIBLE);
-                            buildChildChips();
-                            updateOrtuHeader(selectedPemain);
-                        } else {
-                            binding.sectionPilihAnak.setVisibility(View.GONE);
-                        }
+                        selectedPemain = pemainList.get(0);
                         loadPlayerDashboard(selectedPemain);
                     }
 
@@ -141,49 +150,6 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
                         Toast.makeText(BerandaPemainOrtuActivity.this, message, Toast.LENGTH_SHORT).show();
                     }
                 });
-    }
-
-    private void buildChildChips() {
-        binding.chipGroupAnak.removeAllViews();
-        for (int i = 0; i < pemainList.size(); i++) {
-            Pemain p = pemainList.get(i);
-            Chip chip = new Chip(this);
-            chip.setId(View.generateViewId());
-            chip.setText(p.getNama() + " (" + p.getKelompokUmur() + ")");
-            chip.setCheckable(true);
-            chip.setChipBackgroundColor(ContextCompat.getColorStateList(this, R.color.chip_bg_selector));
-            chip.setChipStrokeColor(ContextCompat.getColorStateList(this, R.color.chip_stroke_selector));
-            chip.setChipStrokeWidth(getResources().getDisplayMetrics().density);
-            chip.setTextColor(ContextCompat.getColorStateList(this, R.color.chip_text_selector));
-            chip.setChipIcon(ContextCompat.getDrawable(this, R.drawable.ic_person));
-            chip.setChipIconTint(ContextCompat.getColorStateList(this, R.color.chip_text_selector));
-
-            boolean isSelected = (selectedPemain == null && i == 0)
-                    || (selectedPemain != null && p.getId().equals(selectedPemain.getId()));
-            chip.setChecked(isSelected);
-
-            chip.setOnClickListener(v -> {
-                selectedPemain = p;
-                updateOrtuHeader(p);
-                loadPlayerDashboard(p);
-            });
-            binding.chipGroupAnak.addView(chip);
-        }
-    }
-
-    private void updateOrtuHeader(Pemain selected) {
-        if (!session.isOrtu() || selected == null) return;
-        binding.tvSubtitle.setText("Orang Tua dari " + selected.getNama() + " • " + session.getNama());
-        if (pemainList.size() > 1) {
-            StringBuilder names = new StringBuilder();
-            for (int i = 0; i < pemainList.size(); i++) {
-                if (i > 0) names.append(", ");
-                names.append(pemainList.get(i).getNama());
-            }
-            binding.tvLabelPilihAnak.setText("Orang Tua dari: " + names + " • Pilih Anak");
-        } else {
-            binding.tvLabelPilihAnak.setText("Orang Tua dari: " + selected.getNama());
-        }
     }
 
     private void loadPlayerDashboard(Pemain p) {
@@ -247,7 +213,6 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
         repository.getPenilaianByPemain(p.getId(), new AcademyRepository.DataCallback<List<Penilaian>>() {
             @Override
             public void onSuccess(List<Penilaian> data) {
-                binding.swipeRefresh.setRefreshing(false);
                 if (data.isEmpty()) {
                     binding.tvEvalSession.setText("Belum ada penilaian");
                     binding.tvEvalMeta.setText(p.getNama() + " • " + p.getNamaTim());
@@ -270,7 +235,6 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
 
             @Override
             public void onError(String message) {
-                binding.swipeRefresh.setRefreshing(false);
                 Toast.makeText(BerandaPemainOrtuActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });

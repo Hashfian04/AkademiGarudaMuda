@@ -17,7 +17,7 @@
         android:icon="@drawable/ic_shield"
         android:title="@string/nav_tim" />
     <item
-        android:id="@+id/nav_admin_logout"
-        android:icon="@drawable/ic_logout"
-        android:title="@string/action_logout" />
+        android:id="@+id/nav_admin_ortu"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_ortu" />
 </menu>

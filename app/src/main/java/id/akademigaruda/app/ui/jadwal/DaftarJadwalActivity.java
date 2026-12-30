@@ -6,6 +6,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import id.akademigaruda.app.adapter.JadwalGroupedAdapter;
 import id.akademigaruda.app.databinding.ActivityDaftarJadwalBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Jadwal;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.SessionManager;
 
@@ -23,6 +25,7 @@ public class DaftarJadwalActivity extends AppCompatActivity {
 
     private ActivityDaftarJadwalBinding binding;
     private AcademyRepository repository;
+    private SessionManager session;
     private JadwalGroupedAdapter adapter;
 
     private final List<Jadwal> allJadwal = new ArrayList<>();
@@ -35,10 +38,25 @@ public class DaftarJadwalActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         repository = new AcademyRepository();
-        SessionManager session = new SessionManager(this);
+        session = new SessionManager(this);
         boolean canManage = session.isAdmin() || session.isPelatih();
 
         binding.btnBack.setOnClickListener(v -> finish());
+
+        if (session.isPelatih()) {
+            binding.btnBack.setVisibility(View.GONE);
+            binding.logoContainer.setVisibility(View.VISIBLE);
+            binding.bottomNav.setVisibility(View.VISIBLE);
+            binding.bottomDivider.setVisibility(View.VISIBLE);
+            setFabBottomMargin(96);
+            BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_jadwal);
+        } else {
+            binding.btnBack.setVisibility(View.VISIBLE);
+            binding.logoContainer.setVisibility(View.GONE);
+            binding.bottomNav.setVisibility(View.GONE);
+            binding.bottomDivider.setVisibility(View.GONE);
+            setFabBottomMargin(16);
+        }
 
         adapter = new JadwalGroupedAdapter(jadwal -> {
             if (canManage) {
@@ -74,7 +92,17 @@ public class DaftarJadwalActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (session.isPelatih()) {
+            BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_jadwal);
+        }
         loadJadwal();
+    }
+
+    private void setFabBottomMargin(int dp) {
+        CoordinatorLayout.LayoutParams params =
+                (CoordinatorLayout.LayoutParams) binding.fabAdd.getLayoutParams();
+        params.bottomMargin = Math.round(dp * getResources().getDisplayMetrics().density);
+        binding.fabAdd.setLayoutParams(params);
     }
 
     private void loadJadwal() {

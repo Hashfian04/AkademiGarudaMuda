@@ -138,45 +138,67 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Garuda.ExposedDropdown"
+                    style="@style/Widget.Garuda.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:hint="@string/label_posisi">
+                    android:hint="@string/label_posisi"
+                    app:endIconMode="clear_text"
+                    app:placeholderText="Contoh: Penjaga Gawang, Bek, Gelandang, Penyerang"
+                    app:startIconDrawable="@drawable/ic_sports_soccer"
+                    app:startIconTint="@color/on_surface_variant">
 
-                    <AutoCompleteTextView
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
                         android:id="@+id/actPosisi"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="none" />
+                        android:completionThreshold="1"
+                        android:inputType="text"
+                        android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Garuda.ExposedDropdown"
+                    style="@style/Widget.Garuda.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:hint="@string/label_tim">
+                    android:hint="@string/label_tim"
+                    app:endIconMode="clear_text"
+                    app:placeholderText="Ketik nama tim atau kelompok umur…"
+                    app:startIconDrawable="@drawable/ic_shield"
+                    app:startIconTint="@color/on_surface_variant">
 
-                    <AutoCompleteTextView
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
                         android:id="@+id/actTim"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="none" />
+                        android:completionThreshold="1"
+                        android:inputType="text"
+                        android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Garuda.ExposedDropdown"
+                    android:id="@+id/tilOrtu"
+                    style="@style/Widget.Garuda.TextInputLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:hint="@string/label_ortu">
+                    android:hint="@string/label_ortu"
+                    app:endIconMode="clear_text"
+                    app:placeholderText="Ketik nama atau email orang tua…"
+                    app:startIconDrawable="@drawable/ic_person"
+                    app:startIconTint="@color/on_surface_variant">
 
-                    <AutoCompleteTextView
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
                         android:id="@+id/actOrtu"
+                        style="@style/Widget.Material3.TextInputEditText.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="none" />
+                        android:completionThreshold="1"
+                        android:inputType="text"
+                        android:maxLines="1" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton

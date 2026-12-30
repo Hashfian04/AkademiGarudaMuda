@@ -103,17 +103,24 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.Garuda.ExposedDropdown"
+                        style="@style/Widget.Garuda.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:hint="@string/label_pelatih_tim">
+                        android:hint="@string/label_pelatih_tim"
+                        app:endIconMode="clear_text"
+                        app:placeholderText="Ketik nama, email, atau lisensi pelatih…"
+                        app:startIconDrawable="@drawable/ic_sports"
+                        app:startIconTint="@color/on_surface_variant">
 
-                        <AutoCompleteTextView
+                        <com.google.android.material.textfield.MaterialAutoCompleteTextView
                             android:id="@+id/actPelatih"
+                            style="@style/Widget.Material3.TextInputEditText.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:inputType="none" />
+                            android:completionThreshold="1"
+                            android:inputType="text"
+                            android:maxLines="1" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <ProgressBar

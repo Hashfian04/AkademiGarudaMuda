@@ -18,14 +18,17 @@ import id.akademigaruda.app.adapter.PemainAdapter;
 import id.akademigaruda.app.databinding.ActivityDaftarPemainBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Pemain;
+import id.akademigaruda.app.ui.pelatih.InputPenilaianActivity;
 import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.RoleRouter;
+import id.akademigaruda.app.utils.SessionManager;
 
 public class DaftarPemainActivity extends AppCompatActivity {
 
     private ActivityDaftarPemainBinding binding;
     private AcademyRepository repository;
+    private SessionManager session;
     private PemainAdapter adapter;
 
     private final List<Pemain> allPemain = new ArrayList<>();
@@ -38,18 +41,34 @@ public class DaftarPemainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         repository = new AcademyRepository();
+        session = new SessionManager(this);
+        boolean isPelatih = session.isPelatih();
+
         adapter = new PemainAdapter(pemain -> {
-            Intent intent = new Intent(this, FormPemainActivity.class);
-            intent.putExtra(Constants.EXTRA_PEMAIN, pemain);
-            startActivity(intent);
+            if (isPelatih) {
+                Intent intent = new Intent(this, InputPenilaianActivity.class);
+                intent.putExtra(Constants.EXTRA_PEMAIN_ID, pemain.getId());
+                startActivity(intent);
+            } else {
+                Intent intent = new Intent(this, FormPemainActivity.class);
+                intent.putExtra(Constants.EXTRA_PEMAIN, pemain);
+                startActivity(intent);
+            }
         });
 
         binding.rvPemain.setLayoutManager(new LinearLayoutManager(this));
         binding.rvPemain.setAdapter(adapter);
 
-        binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
-        binding.fabAdd.setOnClickListener(v ->
-                startActivity(new Intent(this, FormPemainActivity.class)));
+        if (isPelatih) {
+            binding.btnLogout.setVisibility(View.GONE);
+            binding.fabAdd.setVisibility(View.GONE);
+        } else {
+            binding.btnLogout.setVisibility(View.VISIBLE);
+            binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
+            binding.fabAdd.setVisibility(View.VISIBLE);
+            binding.fabAdd.setOnClickListener(v ->
+                    startActivity(new Intent(this, FormPemainActivity.class)));
+        }
 
         binding.swipeRefresh.setColorSchemeResources(R.color.primary);
         binding.swipeRefresh.setOnRefreshListener(this::loadPemain);
@@ -87,11 +106,19 @@ public class DaftarPemainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        binding.bottomNav.setSelectedItemId(R.id.nav_admin_pemain);
+        if (session.isPelatih()) {
+            BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_pemain);
+        } else {
+            binding.bottomNav.setSelectedItemId(R.id.nav_admin_pemain);
+        }
         loadPemain();
     }
 
     private void setupBottomNav() {
+        if (session.isPelatih()) {
+            BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_pemain);
+            return;
+        }
         BottomNavHelper.setupBottomNav(binding.bottomNav);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
@@ -106,9 +133,9 @@ public class DaftarPemainActivity extends AppCompatActivity {
             } else if (id == R.id.nav_admin_tim) {
                 navigateTab(KelolaTimActivity.class);
                 return true;
-            } else if (id == R.id.nav_admin_logout) {
-                RoleRouter.showLogoutDialog(this);
-                return false;
+            } else if (id == R.id.nav_admin_ortu) {
+                navigateTab(KelolaOrtuActivity.class);
+                return true;
             }
             return false;
         });

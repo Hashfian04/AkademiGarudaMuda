@@ -2,25 +2,32 @@ package id.akademigaruda.app.ui.pelatih;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Filter;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
+import id.akademigaruda.app.R;
 import id.akademigaruda.app.databinding.ActivityInputPenilaianBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Jadwal;
 import id.akademigaruda.app.model.Pelatih;
 import id.akademigaruda.app.model.Pemain;
 import id.akademigaruda.app.model.Penilaian;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
 import id.akademigaruda.app.utils.SessionManager;
@@ -33,8 +40,10 @@ public class InputPenilaianActivity extends AppCompatActivity {
 
     private final List<Pemain> pemainList = new ArrayList<>();
     private final List<Jadwal> jadwalList = new ArrayList<>();
+    private PemainSuggestionAdapter pemainAdapter;
 
     private String selectedPemainId = "";
+    private String selectedPemainLabel = "";
     private String selectedJadwalId = "";
     private String currentPelatihId = "";
 
@@ -47,7 +56,6 @@ public class InputPenilaianActivity extends AppCompatActivity {
         repository = new AcademyRepository();
         session = new SessionManager(this);
 
-        binding.btnBack.setOnClickListener(v -> finish());
         binding.etTanggal.setText(DateUtils.todayIso());
         binding.etTanggal.setOnClickListener(v -> showDatePicker());
 
@@ -61,9 +69,44 @@ public class InputPenilaianActivity extends AppCompatActivity {
         bindSeekBar(binding.seekFisik, binding.tvValFisik);
         bindSeekBar(binding.seekDisiplin, binding.tvValDisiplin);
 
+        setupPemainAutocomplete();
         loadDropdownData();
 
         binding.btnSimpan.setOnClickListener(v -> savePenilaian());
+        BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_penilaian);
+    }
+
+    private void setupPemainAutocomplete() {
+        pemainAdapter = new PemainSuggestionAdapter(pemainList);
+        binding.actPemain.setAdapter(pemainAdapter);
+        binding.actPemain.setOnItemClickListener((parent, view, position, id) -> {
+            Pemain selected = pemainAdapter.getItem(position);
+            if (selected != null) {
+                selectedPemainId = selected.getId();
+                selectedPemainLabel = selected.getDropdownLabel();
+            }
+        });
+        binding.actPemain.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String current = s != null ? s.toString().trim() : "";
+                if (!current.equals(selectedPemainLabel)) {
+                    selectedPemainId = "";
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_penilaian);
     }
 
     private void bindSeekBar(SeekBar seekBar, TextView tvValue) {
@@ -111,22 +154,16 @@ public class InputPenilaianActivity extends AppCompatActivity {
             public void onSuccess(List<Pemain> data) {
                 pemainList.clear();
                 pemainList.addAll(data);
-                ArrayAdapter<Pemain> adapter = new ArrayAdapter<>(
-                        InputPenilaianActivity.this, android.R.layout.simple_dropdown_item_1line, pemainList);
-                binding.actPemain.setAdapter(adapter);
-                binding.actPemain.setOnItemClickListener((parent, view, position, id) ->
-                        selectedPemainId = pemainList.get(position).getId());
+                pemainAdapter.updateSource(pemainList);
 
                 if (!selectedPemainId.isEmpty()) {
                     for (Pemain p : pemainList) {
                         if (selectedPemainId.equals(p.getId())) {
-                            binding.actPemain.setText(p.getDropdownLabel(), false);
+                            selectedPemainLabel = p.getDropdownLabel();
+                            binding.actPemain.setText(selectedPemainLabel, false);
                             break;
                         }
                     }
-                } else if (!pemainList.isEmpty()) {
-                    binding.actPemain.setText(pemainList.get(0).getDropdownLabel(), false);
-                    selectedPemainId = pemainList.get(0).getId();
                 }
             }
 
@@ -167,8 +204,17 @@ public class InputPenilaianActivity extends AppCompatActivity {
     }
 
     private void savePenilaian() {
+        String pemainInput = binding.actPemain.getText() != null
+                ? binding.actPemain.getText().toString().trim() : "";
+        if (TextUtils.isEmpty(selectedPemainId) && !TextUtils.isEmpty(pemainInput)) {
+            Pemain exactMatch = findExactPemainMatch(pemainInput);
+            if (exactMatch != null) {
+                selectedPemainId = exactMatch.getId();
+                selectedPemainLabel = exactMatch.getDropdownLabel();
+            }
+        }
         if (TextUtils.isEmpty(selectedPemainId)) {
-            Toast.makeText(this, "Pilih pemain terlebih dahulu", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Pilih pemain dari daftar saran", Toast.LENGTH_SHORT).show();
             return;
         }
         String tanggal = binding.etTanggal.getText() != null
@@ -210,5 +256,89 @@ public class InputPenilaianActivity extends AppCompatActivity {
                 Toast.makeText(InputPenilaianActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private Pemain findExactPemainMatch(String input) {
+        String needle = input.trim().toLowerCase(Locale.ROOT);
+        Pemain matched = null;
+        for (Pemain p : pemainList) {
+            boolean labelMatch = p.getDropdownLabel().toLowerCase(Locale.ROOT).equals(needle);
+            boolean nameMatch = p.getNama().toLowerCase(Locale.ROOT).equals(needle);
+            if (labelMatch || nameMatch) {
+                if (matched != null) return null;
+                matched = p;
+            }
+        }
+        return matched;
+    }
+
+    private class PemainSuggestionAdapter extends ArrayAdapter<Pemain> {
+        private final List<Pemain> allItems = new ArrayList<>();
+        private final Filter filter = new Filter() {
+            @Override
+            protected FilterResults performFiltering(CharSequence constraint) {
+                FilterResults results = new FilterResults();
+                List<Pemain> filtered = new ArrayList<>();
+                if (constraint != null) {
+                    String query = constraint.toString().toLowerCase(Locale.ROOT).trim();
+                    if (!query.isEmpty()) {
+                        for (Pemain p : allItems) {
+                            String nama = p.getNama().toLowerCase(Locale.ROOT);
+                            String posisi = p.getPosisi() != null ? p.getPosisi().toLowerCase(Locale.ROOT) : "";
+                            String tim = p.getNamaTim().toLowerCase(Locale.ROOT);
+                            String no = String.valueOf(p.getNoPunggung());
+                            if (nama.contains(query) || posisi.contains(query)
+                                    || tim.contains(query) || no.contains(query)
+                                    || p.getDropdownLabel().toLowerCase(Locale.ROOT).contains(query)) {
+                                filtered.add(p);
+                            }
+                        }
+                    }
+                }
+                results.values = filtered;
+                results.count = filtered.size();
+                return results;
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            protected void publishResults(CharSequence constraint, FilterResults results) {
+                clear();
+                if (results.values != null) {
+                    addAll((List<Pemain>) results.values);
+                }
+                if (results.count > 0) {
+                    notifyDataSetChanged();
+                } else {
+                    notifyDataSetInvalidated();
+                }
+            }
+
+            @Override
+            public CharSequence convertResultToString(Object resultValue) {
+                if (resultValue instanceof Pemain) {
+                    return ((Pemain) resultValue).getDropdownLabel();
+                }
+                return super.convertResultToString(resultValue);
+            }
+        };
+
+        PemainSuggestionAdapter(List<Pemain> initial) {
+            super(InputPenilaianActivity.this, android.R.layout.simple_dropdown_item_1line, new ArrayList<>());
+            updateSource(initial);
+        }
+
+        void updateSource(List<Pemain> source) {
+            allItems.clear();
+            if (source != null) {
+                allItems.addAll(source);
+            }
+        }
+
+        @NonNull
+        @Override
+        public Filter getFilter() {
+            return filter;
+        }
     }
 }

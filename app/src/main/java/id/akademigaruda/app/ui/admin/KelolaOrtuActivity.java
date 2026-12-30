@@ -34,7 +34,7 @@ public class KelolaOrtuActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         repository = new AcademyRepository();
-        binding.btnBack.setOnClickListener(v -> finish());
+        binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
 
         adapter = new OrtuAdapter(new OrtuAdapter.OnOrtuActionListener() {
             @Override
@@ -65,6 +65,7 @@ public class KelolaOrtuActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        binding.bottomNav.setSelectedItemId(R.id.nav_admin_ortu);
         loadOrtu();
     }
 
@@ -72,7 +73,9 @@ public class KelolaOrtuActivity extends AppCompatActivity {
         BottomNavHelper.setupBottomNav(binding.bottomNav);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.nav_admin_beranda) {
+            if (id == R.id.nav_admin_ortu) {
+                return true;
+            } else if (id == R.id.nav_admin_beranda) {
                 navigateTab(DashboardAdminActivity.class);
                 return true;
             } else if (id == R.id.nav_admin_pemain) {
@@ -84,9 +87,6 @@ public class KelolaOrtuActivity extends AppCompatActivity {
             } else if (id == R.id.nav_admin_tim) {
                 navigateTab(KelolaTimActivity.class);
                 return true;
-            } else if (id == R.id.nav_admin_logout) {
-                RoleRouter.showLogoutDialog(this);
-                return false;
             }
             return false;
         });

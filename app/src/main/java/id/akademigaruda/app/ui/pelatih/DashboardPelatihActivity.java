@@ -20,13 +20,11 @@ import id.akademigaruda.app.model.Jadwal;
 import id.akademigaruda.app.model.Pelatih;
 import id.akademigaruda.app.model.Pemain;
 import id.akademigaruda.app.model.Tim;
-import id.akademigaruda.app.ui.admin.DaftarPemainActivity;
 import id.akademigaruda.app.ui.jadwal.DaftarJadwalActivity;
 import id.akademigaruda.app.ui.jadwal.FormJadwalActivity;
 import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
-import id.akademigaruda.app.utils.RoleRouter;
 import id.akademigaruda.app.utils.SessionManager;
 
 public class DashboardPelatihActivity extends AppCompatActivity {
@@ -53,7 +51,6 @@ public class DashboardPelatihActivity extends AppCompatActivity {
         binding.tvSubtitle.setText(session.getNama().isEmpty()
                 ? "Pelatih Akademi" : session.getNama());
 
-        binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
         binding.tvLihatSemuaJadwal.setOnClickListener(v ->
                 startActivity(new Intent(this, DaftarJadwalActivity.class)));
 
@@ -82,31 +79,12 @@ public class DashboardPelatihActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        binding.bottomNav.setSelectedItemId(R.id.nav_pelatih_beranda);
+        setupBottomNav();
         loadCoachData();
     }
 
     private void setupBottomNav() {
-        BottomNavHelper.setupBottomNav(binding.bottomNav);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_pelatih_beranda) {
-                return true;
-            } else if (id == R.id.nav_pelatih_pemain) {
-                startActivity(new Intent(this, DaftarPemainActivity.class));
-                return true;
-            } else if (id == R.id.nav_pelatih_jadwal) {
-                startActivity(new Intent(this, DaftarJadwalActivity.class));
-                return true;
-            } else if (id == R.id.nav_pelatih_penilaian) {
-                startActivity(new Intent(this, InputPenilaianActivity.class));
-                return true;
-            } else if (id == R.id.nav_pelatih_logout) {
-                RoleRouter.showLogoutDialog(this);
-                return false;
-            }
-            return false;
-        });
+        BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_beranda);
     }
 
     private void loadCoachData() {

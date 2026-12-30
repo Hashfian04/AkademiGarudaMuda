@@ -2,14 +2,18 @@ package id.akademigaruda.app.ui.admin;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Patterns;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Filter;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -18,8 +22,10 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
 import id.akademigaruda.app.R;
 import id.akademigaruda.app.databinding.ActivityFormPemainBinding;
@@ -39,8 +45,12 @@ public class FormPemainActivity extends AppCompatActivity {
     private Pemain editingPemain;
     private final List<Tim> timList = new ArrayList<>();
     private final List<User> ortuList = new ArrayList<>();
+    private SuggestionAdapter<Tim> timAdapter;
+    private SuggestionAdapter<User> ortuAdapter;
     private String selectedTimId = "";
+    private String selectedTimLabel = "";
     private String selectedOrtuId = "";
+    private String selectedOrtuLabel = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,9 +61,20 @@ public class FormPemainActivity extends AppCompatActivity {
         repository = new AcademyRepository();
         binding.btnBack.setOnClickListener(v -> finish());
 
-        // Setup dropdown Posisi
-        ArrayAdapter<String> posisiAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_dropdown_item_1line, Constants.POSISI_LIST);
+        // Saran otomatis Posisi saat mengetik
+        SuggestionAdapter<String> posisiAdapter = new SuggestionAdapter<>(
+                Arrays.asList(Constants.POSISI_LIST),
+                new SearchMatcher<String>() {
+                    @Override
+                    public boolean matches(String item, String query) {
+                        return item.toLowerCase(Locale.ROOT).contains(query);
+                    }
+
+                    @Override
+                    public String label(String item) {
+                        return item;
+                    }
+                });
         binding.actPosisi.setAdapter(posisiAdapter);
 
         // Date picker tanggal lahir
@@ -76,14 +97,95 @@ public class FormPemainActivity extends AppCompatActivity {
             binding.tvTitle.setText("Tambah Pemain");
             binding.btnHapus.setVisibility(View.GONE);
             binding.tilPassword.setVisibility(View.VISIBLE);
-            binding.actPosisi.setText(Constants.POSISI_LIST[0], false);
         }
 
+        setupTimAutocomplete();
+        setupOrtuAutocomplete();
         loadTimAndOrtu();
 
         binding.btnTambahOrtu.setOnClickListener(v -> showAddOrtuDialog());
         binding.btnSimpan.setOnClickListener(v -> savePemain());
         binding.btnHapus.setOnClickListener(v -> confirmDelete());
+    }
+
+    private void setupTimAutocomplete() {
+        timAdapter = new SuggestionAdapter<>(timList, new SearchMatcher<Tim>() {
+            @Override
+            public boolean matches(Tim t, String query) {
+                String nama = t.getNamaTim() != null ? t.getNamaTim().toLowerCase(Locale.ROOT) : "";
+                String ku = t.getKelompokUmur() != null ? t.getKelompokUmur().toLowerCase(Locale.ROOT) : "";
+                return nama.contains(query) || ku.contains(query)
+                        || t.toString().toLowerCase(Locale.ROOT).contains(query);
+            }
+
+            @Override
+            public String label(Tim t) {
+                return t.toString();
+            }
+        });
+        binding.actTim.setAdapter(timAdapter);
+        binding.actTim.setOnItemClickListener((parent, view, position, id) -> {
+            Tim selected = timAdapter.getItem(position);
+            if (selected != null) {
+                selectedTimId = selected.getId();
+                selectedTimLabel = selected.toString();
+            }
+        });
+        binding.actTim.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String current = s != null ? s.toString().trim() : "";
+                if (!current.equals(selectedTimLabel)) {
+                    selectedTimId = "";
+                }
+            }
+        });
+    }
+
+    private void setupOrtuAutocomplete() {
+        ortuAdapter = new SuggestionAdapter<>(ortuList, new SearchMatcher<User>() {
+            @Override
+            public boolean matches(User u, String query) {
+                String nama = u.getNama() != null ? u.getNama().toLowerCase(Locale.ROOT) : "";
+                String email = u.getEmail() != null ? u.getEmail().toLowerCase(Locale.ROOT) : "";
+                return nama.contains(query) || email.contains(query)
+                        || u.getDisplayLabel().toLowerCase(Locale.ROOT).contains(query);
+            }
+
+            @Override
+            public String label(User u) {
+                return u.getDisplayLabel();
+            }
+        });
+        binding.actOrtu.setAdapter(ortuAdapter);
+        binding.actOrtu.setOnItemClickListener((parent, view, position, id) -> {
+            User selected = ortuAdapter.getItem(position);
+            if (selected != null) {
+                selectedOrtuId = selected.getId();
+                selectedOrtuLabel = selected.getDisplayLabel();
+            }
+        });
+        binding.actOrtu.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String current = s != null ? s.toString().trim() : "";
+                if (!current.equals(selectedOrtuLabel)) {
+                    selectedOrtuId = "";
+                }
+            }
+        });
     }
 
     private void showDatePicker() {
@@ -102,22 +204,16 @@ public class FormPemainActivity extends AppCompatActivity {
             public void onSuccess(List<Tim> data) {
                 timList.clear();
                 timList.addAll(data);
-                ArrayAdapter<Tim> adapter = new ArrayAdapter<>(
-                        FormPemainActivity.this, android.R.layout.simple_dropdown_item_1line, timList);
-                binding.actTim.setAdapter(adapter);
-                binding.actTim.setOnItemClickListener((parent, view, position, id) ->
-                        selectedTimId = timList.get(position).getId());
+                timAdapter.updateSource(timList);
 
-                if (!selectedTimId.isEmpty()) {
+                if (selectedTimId != null && !selectedTimId.isEmpty()) {
                     for (Tim t : timList) {
                         if (selectedTimId.equals(t.getId())) {
-                            binding.actTim.setText(t.toString(), false);
+                            selectedTimLabel = t.toString();
+                            binding.actTim.setText(selectedTimLabel, false);
                             break;
                         }
                     }
-                } else if (!timList.isEmpty()) {
-                    binding.actTim.setText(timList.get(0).toString(), false);
-                    selectedTimId = timList.get(0).getId();
                 }
             }
 
@@ -132,16 +228,13 @@ public class FormPemainActivity extends AppCompatActivity {
             public void onSuccess(List<User> data) {
                 ortuList.clear();
                 ortuList.addAll(data);
-                ArrayAdapter<User> adapter = new ArrayAdapter<>(
-                        FormPemainActivity.this, android.R.layout.simple_dropdown_item_1line, ortuList);
-                binding.actOrtu.setAdapter(adapter);
-                binding.actOrtu.setOnItemClickListener((parent, view, position, id) ->
-                        selectedOrtuId = ortuList.get(position).getId());
+                ortuAdapter.updateSource(ortuList);
 
                 if (selectedOrtuId != null && !selectedOrtuId.isEmpty()) {
                     for (User u : ortuList) {
                         if (selectedOrtuId.equals(u.getId())) {
-                            binding.actOrtu.setText(u.getDisplayLabel(), false);
+                            selectedOrtuLabel = u.getDisplayLabel();
+                            binding.actOrtu.setText(selectedOrtuLabel, false);
                             break;
                         }
                     }
@@ -176,8 +269,16 @@ public class FormPemainActivity extends AppCompatActivity {
             Toast.makeText(this, "Kata sandi minimal 6 karakter", Toast.LENGTH_SHORT).show();
             return;
         }
+        String timInput = textOf(binding.actTim);
+        if (TextUtils.isEmpty(selectedTimId) && !TextUtils.isEmpty(timInput)) {
+            Tim exactTim = findExactTimMatch(timInput);
+            if (exactTim != null) {
+                selectedTimId = exactTim.getId();
+                selectedTimLabel = exactTim.toString();
+            }
+        }
         if (TextUtils.isEmpty(selectedTimId)) {
-            Toast.makeText(this, "Pilih tim terlebih dahulu", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Pilih tim dari daftar saran", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -188,6 +289,21 @@ public class FormPemainActivity extends AppCompatActivity {
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Nomor punggung harus antara 1–99", Toast.LENGTH_SHORT).show();
             return;
+        }
+
+        String ortuInput = textOf(binding.actOrtu);
+        if (TextUtils.isEmpty(ortuInput)) {
+            selectedOrtuId = "";
+        } else if (TextUtils.isEmpty(selectedOrtuId)) {
+            User exactMatch = findExactOrtuMatch(ortuInput);
+            if (exactMatch != null) {
+                selectedOrtuId = exactMatch.getId();
+                selectedOrtuLabel = exactMatch.getDisplayLabel();
+            } else {
+                Toast.makeText(this, "Pilih akun orang tua dari daftar saran atau buat akun baru",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
         }
 
         Pemain pemain = editingPemain != null ? editingPemain : new Pemain();
@@ -285,11 +401,10 @@ public class FormPemainActivity extends AppCompatActivity {
                 @Override
                 public void onSuccess(User created) {
                     ortuList.add(created);
-                    ArrayAdapter<User> adapter = new ArrayAdapter<>(
-                            FormPemainActivity.this, android.R.layout.simple_dropdown_item_1line, ortuList);
-                    binding.actOrtu.setAdapter(adapter);
+                    ortuAdapter.updateSource(ortuList);
                     selectedOrtuId = created.getId();
-                    binding.actOrtu.setText(created.getDisplayLabel(), false);
+                    selectedOrtuLabel = created.getDisplayLabel();
+                    binding.actOrtu.setText(selectedOrtuLabel, false);
                     String usedPass = passOrtu.isEmpty() ? FirebaseAuthHelper.DEFAULT_PASSWORD : passOrtu;
                     Toast.makeText(FormPemainActivity.this,
                             "Akun orang tua dibuat (sandi: " + usedPass + ")", Toast.LENGTH_LONG).show();
@@ -338,7 +453,105 @@ public class FormPemainActivity extends AppCompatActivity {
         binding.btnHapus.setEnabled(!loading);
     }
 
+    private Tim findExactTimMatch(String input) {
+        String needle = input.trim().toLowerCase(Locale.ROOT);
+        Tim matched = null;
+        for (Tim t : timList) {
+            boolean labelMatch = t.toString().toLowerCase(Locale.ROOT).equals(needle);
+            boolean nameMatch = t.getNamaTim() != null && t.getNamaTim().toLowerCase(Locale.ROOT).equals(needle);
+            if (labelMatch || nameMatch) {
+                if (matched != null) return null;
+                matched = t;
+            }
+        }
+        return matched;
+    }
+
+    private User findExactOrtuMatch(String input) {
+        String needle = input.trim().toLowerCase(Locale.ROOT);
+        for (User u : ortuList) {
+            if (u.getDisplayLabel().toLowerCase(Locale.ROOT).equals(needle)
+                    || (u.getEmail() != null && u.getEmail().toLowerCase(Locale.ROOT).equals(needle))) {
+                return u;
+            }
+        }
+        return null;
+    }
+
     private String textOf(android.widget.EditText et) {
         return et.getText() != null ? et.getText().toString().trim() : "";
+    }
+
+    private interface SearchMatcher<T> {
+        boolean matches(T item, String query);
+        String label(T item);
+    }
+
+    private class SuggestionAdapter<T> extends ArrayAdapter<T> {
+        private final List<T> allItems = new ArrayList<>();
+        private final SearchMatcher<T> matcher;
+        private final Filter filter = new Filter() {
+            @Override
+            protected FilterResults performFiltering(CharSequence constraint) {
+                FilterResults results = new FilterResults();
+                List<T> filtered = new ArrayList<>();
+                if (constraint != null) {
+                    String query = constraint.toString().toLowerCase(Locale.ROOT).trim();
+                    if (!query.isEmpty()) {
+                        for (T item : allItems) {
+                            if (matcher.matches(item, query)) {
+                                filtered.add(item);
+                            }
+                        }
+                    }
+                }
+                results.values = filtered;
+                results.count = filtered.size();
+                return results;
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            protected void publishResults(CharSequence constraint, FilterResults results) {
+                clear();
+                if (results.values != null) {
+                    addAll((List<T>) results.values);
+                }
+                if (results.count > 0) {
+                    notifyDataSetChanged();
+                } else {
+                    notifyDataSetInvalidated();
+                }
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public CharSequence convertResultToString(Object resultValue) {
+                try {
+                    return matcher.label((T) resultValue);
+                } catch (ClassCastException e) {
+                    return super.convertResultToString(resultValue);
+                }
+            }
+        };
+
+        SuggestionAdapter(List<T> initial, SearchMatcher<T> matcher) {
+            super(FormPemainActivity.this, android.R.layout.simple_dropdown_item_1line, new ArrayList<>());
+            this.matcher = matcher;
+            updateSource(initial);
+        }
+
+        void updateSource(List<T> source) {
+            allItems.clear();
+            if (source != null) {
+                allItems.addAll(source);
+            }
+        }
+
+        @NonNull
+        @Override
+        public Filter getFilter() {
+            return filter;
+        }
     }
 }

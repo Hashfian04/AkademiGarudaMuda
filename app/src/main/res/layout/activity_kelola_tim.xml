@@ -56,6 +56,15 @@
                     android:layout_height="wrap_content"
                     android:text="@string/subtitle_kelola_tim" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnLogout"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/action_logout"
+                android:src="@drawable/ic_logout"
+                app:tint="@color/on_surface" />
         </LinearLayout>
 
         <View

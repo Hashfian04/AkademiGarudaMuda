@@ -29,6 +29,7 @@ import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
 import id.akademigaruda.app.utils.RoleRouter;
+import id.akademigaruda.app.utils.SessionManager;
 
 public class PerkembanganPemainActivity extends AppCompatActivity {
 
@@ -45,6 +46,8 @@ public class PerkembanganPemainActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         repository = new AcademyRepository();
+        SessionManager session = new SessionManager(this);
+
         pemainId = getIntent().getStringExtra(Constants.EXTRA_PEMAIN_ID);
         String nama = getIntent().getStringExtra(Constants.EXTRA_PEMAIN_NAMA);
         String tim = getIntent().getStringExtra(Constants.EXTRA_PEMAIN_TIM);
@@ -64,19 +67,29 @@ public class PerkembanganPemainActivity extends AppCompatActivity {
         binding.swipeRefresh.setColorSchemeResources(R.color.primary);
         binding.swipeRefresh.setOnRefreshListener(this::loadData);
 
-        binding.bottomNav.setSelectedItemId(R.id.nav_pemain_perkembangan);
-        BottomNavHelper.setupBottomNav(binding.bottomNav);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_pemain_beranda) {
-                finish();
-                return true;
-            } else if (id == R.id.nav_pemain_logout) {
-                RoleRouter.showLogoutDialog(this);
-                return false;
-            }
-            return id == R.id.nav_pemain_perkembangan;
-        });
+        if (session.isOrtu()) {
+            binding.btnLogout.setVisibility(View.VISIBLE);
+            binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
+            binding.bottomNav.setVisibility(View.GONE);
+            binding.bottomDivider.setVisibility(View.GONE);
+        } else {
+            binding.btnLogout.setVisibility(View.GONE);
+            binding.bottomNav.setVisibility(View.VISIBLE);
+            binding.bottomDivider.setVisibility(View.VISIBLE);
+            binding.bottomNav.setSelectedItemId(R.id.nav_pemain_perkembangan);
+            BottomNavHelper.setupBottomNav(binding.bottomNav);
+            binding.bottomNav.setOnItemSelectedListener(item -> {
+                int id = item.getItemId();
+                if (id == R.id.nav_pemain_beranda) {
+                    finish();
+                    return true;
+                } else if (id == R.id.nav_pemain_logout) {
+                    RoleRouter.showLogoutDialog(this);
+                    return false;
+                }
+                return id == R.id.nav_pemain_perkembangan;
+            });
+        }
 
         loadData();
     }

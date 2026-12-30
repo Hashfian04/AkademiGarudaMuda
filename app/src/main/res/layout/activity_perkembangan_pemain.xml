@@ -47,6 +47,17 @@
                 android:text="@string/subtitle_perkembangan"
                 tools:text="Rizky Pratama • Garuda U-13" />
         </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnLogout"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_logout"
+            android:src="@drawable/ic_logout"
+            android:visibility="gone"
+            app:tint="@color/on_surface"
+            tools:visibility="visible" />
     </LinearLayout>
 
     <View
@@ -187,6 +198,7 @@
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <View
+        android:id="@+id/bottomDivider"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="@color/outline_variant_40" />

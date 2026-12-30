@@ -3,11 +3,15 @@ package id.akademigaruda.app.ui.jadwal;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Filter;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -22,6 +26,7 @@ import id.akademigaruda.app.databinding.ActivityFormJadwalBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Jadwal;
 import id.akademigaruda.app.model.Tim;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
 import id.akademigaruda.app.utils.SessionManager;
@@ -30,9 +35,12 @@ public class FormJadwalActivity extends AppCompatActivity {
 
     private ActivityFormJadwalBinding binding;
     private AcademyRepository repository;
+    private SessionManager session;
 
     private final List<Tim> timList = new ArrayList<>();
+    private TimSuggestionAdapter timAdapter;
     private String selectedTimId = "";
+    private String selectedTimLabel = "";
     private Jadwal editingJadwal;
 
     @Override
@@ -42,11 +50,24 @@ public class FormJadwalActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         repository = new AcademyRepository();
-        SessionManager session = new SessionManager(this);
+        session = new SessionManager(this);
 
         binding.btnBack.setOnClickListener(v -> finish());
         binding.etTanggal.setOnClickListener(v -> showDatePicker());
         binding.etJam.setOnClickListener(v -> showTimePicker());
+
+        if (session.isPelatih()) {
+            binding.btnBack.setVisibility(View.GONE);
+            binding.logoContainer.setVisibility(View.VISIBLE);
+            binding.bottomNav.setVisibility(View.VISIBLE);
+            binding.bottomDivider.setVisibility(View.VISIBLE);
+            BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_jadwal);
+        } else {
+            binding.btnBack.setVisibility(View.VISIBLE);
+            binding.logoContainer.setVisibility(View.GONE);
+            binding.bottomNav.setVisibility(View.GONE);
+            binding.bottomDivider.setVisibility(View.GONE);
+        }
 
         editingJadwal = (Jadwal) getIntent().getSerializableExtra(Constants.EXTRA_JADWAL);
         if (editingJadwal != null) {
@@ -65,10 +86,46 @@ public class FormJadwalActivity extends AppCompatActivity {
             binding.toggleJenis.check(R.id.btnLatihan);
         }
 
+        setupTimAutocomplete();
         loadTim();
 
         binding.btnSimpan.setOnClickListener(v -> saveJadwal());
         binding.btnHapus.setOnClickListener(v -> confirmDelete());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (session.isPelatih()) {
+            BottomNavHelper.setupPelatihBottomNav(this, binding.bottomNav, R.id.nav_pelatih_jadwal);
+        }
+    }
+
+    private void setupTimAutocomplete() {
+        timAdapter = new TimSuggestionAdapter(timList);
+        binding.actTim.setAdapter(timAdapter);
+        binding.actTim.setOnItemClickListener((parent, view, position, id) -> {
+            Tim selected = timAdapter.getItem(position);
+            if (selected != null) {
+                selectedTimId = selected.getId();
+                selectedTimLabel = selected.toString();
+            }
+        });
+        binding.actTim.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) { }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String current = s != null ? s.toString().trim() : "";
+                if (!current.equals(selectedTimLabel)) {
+                    selectedTimId = "";
+                }
+            }
+        });
     }
 
     private void loadTim() {
@@ -77,22 +134,16 @@ public class FormJadwalActivity extends AppCompatActivity {
             public void onSuccess(List<Tim> data) {
                 timList.clear();
                 timList.addAll(data);
-                ArrayAdapter<Tim> adapter = new ArrayAdapter<>(
-                        FormJadwalActivity.this, android.R.layout.simple_dropdown_item_1line, timList);
-                binding.actTim.setAdapter(adapter);
-                binding.actTim.setOnItemClickListener((parent, view, position, id) ->
-                        selectedTimId = timList.get(position).getId());
+                timAdapter.updateSource(timList);
 
                 if (!selectedTimId.isEmpty()) {
                     for (Tim t : timList) {
                         if (selectedTimId.equals(t.getId())) {
-                            binding.actTim.setText(t.toString(), false);
+                            selectedTimLabel = t.toString();
+                            binding.actTim.setText(selectedTimLabel, false);
                             break;
                         }
                     }
-                } else if (!timList.isEmpty()) {
-                    binding.actTim.setText(timList.get(0).toString(), false);
-                    selectedTimId = timList.get(0).getId();
                 }
             }
 
@@ -127,8 +178,21 @@ public class FormJadwalActivity extends AppCompatActivity {
         String jenis = binding.toggleJenis.getCheckedButtonId() == R.id.btnPertandingan
                 ? Jadwal.JENIS_PERTANDINGAN : Jadwal.JENIS_LATIHAN;
 
-        if (TextUtils.isEmpty(selectedTimId) || TextUtils.isEmpty(tanggal)
-                || TextUtils.isEmpty(jam) || TextUtils.isEmpty(lokasi)) {
+        String timInput = binding.actTim.getText() != null
+                ? binding.actTim.getText().toString().trim() : "";
+        if (TextUtils.isEmpty(selectedTimId) && !TextUtils.isEmpty(timInput)) {
+            Tim exactMatch = findExactTimMatch(timInput);
+            if (exactMatch != null) {
+                selectedTimId = exactMatch.getId();
+                selectedTimLabel = exactMatch.toString();
+            }
+        }
+
+        if (TextUtils.isEmpty(selectedTimId)) {
+            Toast.makeText(this, "Pilih tim dari daftar saran", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (TextUtils.isEmpty(tanggal) || TextUtils.isEmpty(jam) || TextUtils.isEmpty(lokasi)) {
             Toast.makeText(this, "Lengkapi semua field jadwal", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -177,5 +241,86 @@ public class FormJadwalActivity extends AppCompatActivity {
                             }
                         }))
                 .show();
+    }
+
+    private Tim findExactTimMatch(String input) {
+        String needle = input.trim().toLowerCase(Locale.ROOT);
+        Tim matched = null;
+        for (Tim t : timList) {
+            boolean labelMatch = t.toString().toLowerCase(Locale.ROOT).equals(needle);
+            boolean nameMatch = t.getNamaTim() != null && t.getNamaTim().toLowerCase(Locale.ROOT).equals(needle);
+            if (labelMatch || nameMatch) {
+                if (matched != null) return null;
+                matched = t;
+            }
+        }
+        return matched;
+    }
+
+    private class TimSuggestionAdapter extends ArrayAdapter<Tim> {
+        private final List<Tim> allItems = new ArrayList<>();
+        private final Filter filter = new Filter() {
+            @Override
+            protected FilterResults performFiltering(CharSequence constraint) {
+                FilterResults results = new FilterResults();
+                List<Tim> filtered = new ArrayList<>();
+                if (constraint != null) {
+                    String query = constraint.toString().toLowerCase(Locale.ROOT).trim();
+                    if (!query.isEmpty()) {
+                        for (Tim t : allItems) {
+                            String nama = t.getNamaTim() != null ? t.getNamaTim().toLowerCase(Locale.ROOT) : "";
+                            String ku = t.getKelompokUmur() != null ? t.getKelompokUmur().toLowerCase(Locale.ROOT) : "";
+                            if (nama.contains(query) || ku.contains(query)
+                                    || t.toString().toLowerCase(Locale.ROOT).contains(query)) {
+                                filtered.add(t);
+                            }
+                        }
+                    }
+                }
+                results.values = filtered;
+                results.count = filtered.size();
+                return results;
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            protected void publishResults(CharSequence constraint, FilterResults results) {
+                clear();
+                if (results.values != null) {
+                    addAll((List<Tim>) results.values);
+                }
+                if (results.count > 0) {
+                    notifyDataSetChanged();
+                } else {
+                    notifyDataSetInvalidated();
+                }
+            }
+
+            @Override
+            public CharSequence convertResultToString(Object resultValue) {
+                if (resultValue instanceof Tim) {
+                    return resultValue.toString();
+                }
+                return super.convertResultToString(resultValue);
+            }
+        };
+
+        TimSuggestionAdapter(List<Tim> initial) {
+            super(FormJadwalActivity.this, android.R.layout.simple_dropdown_item_1line, new ArrayList<>());
+            updateSource(initial);
+        }
+
+        void updateSource(List<Tim> source) {
+            allItems.clear();
+            if (source != null) {
+                allItems.addAll(source);
+            }
+        }
+
+        @NonNull
+        @Override
+        public Filter getFilter() {
+            return filter;
+        }
     }
 }

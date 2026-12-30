@@ -34,6 +34,7 @@ public class KelolaTimActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         repository = new AcademyRepository();
+        binding.btnLogout.setOnClickListener(v -> RoleRouter.showLogoutDialog(this));
 
         adapter = new TimAdapter(new TimAdapter.OnTimActionListener() {
             @Override
@@ -83,9 +84,9 @@ public class KelolaTimActivity extends AppCompatActivity {
             } else if (id == R.id.nav_admin_pelatih) {
                 navigateTab(KelolaPelatihActivity.class);
                 return true;
-            } else if (id == R.id.nav_admin_logout) {
-                RoleRouter.showLogoutDialog(this);
-                return false;
+            } else if (id == R.id.nav_admin_ortu) {
+                navigateTab(KelolaOrtuActivity.class);
+                return true;
             }
             return false;
         });
