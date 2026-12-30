@@ -22,6 +22,7 @@ import id.akademigaruda.app.model.Pemain;
 import id.akademigaruda.app.model.Penilaian;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
+import id.akademigaruda.app.utils.InitialsHelper;
 import id.akademigaruda.app.utils.RoleRouter;
 import id.akademigaruda.app.utils.SessionManager;
 
@@ -102,20 +103,29 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
                         if (pemainList.isEmpty()) {
                             binding.swipeRefresh.setRefreshing(false);
                             binding.sectionPilihAnak.setVisibility(View.GONE);
+                            binding.cardProfilAnak.setVisibility(View.GONE);
                             binding.tvSchedTitle.setText("Profil pemain belum terhubung");
                             binding.tvSchedLoc.setText("Hubungi admin akademi untuk menautkan akun.");
                             return;
                         }
 
+                        Pemain matched = null;
+                        if (selectedPemain != null && selectedPemain.getId() != null) {
+                            for (Pemain item : pemainList) {
+                                if (selectedPemain.getId().equals(item.getId())) {
+                                    matched = item;
+                                    break;
+                                }
+                            }
+                        }
+                        selectedPemain = matched != null ? matched : pemainList.get(0);
+
                         if (session.isOrtu()) {
                             binding.sectionPilihAnak.setVisibility(View.VISIBLE);
                             buildChildChips();
+                            updateOrtuHeader(selectedPemain);
                         } else {
                             binding.sectionPilihAnak.setVisibility(View.GONE);
-                        }
-
-                        if (selectedPemain == null) {
-                            selectedPemain = pemainList.get(0);
                         }
                         loadPlayerDashboard(selectedPemain);
                     }
@@ -149,14 +159,44 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
 
             chip.setOnClickListener(v -> {
                 selectedPemain = p;
+                updateOrtuHeader(p);
                 loadPlayerDashboard(p);
             });
             binding.chipGroupAnak.addView(chip);
         }
     }
 
+    private void updateOrtuHeader(Pemain selected) {
+        if (!session.isOrtu() || selected == null) return;
+        binding.tvSubtitle.setText("Orang Tua dari " + selected.getNama() + " • " + session.getNama());
+        if (pemainList.size() > 1) {
+            StringBuilder names = new StringBuilder();
+            for (int i = 0; i < pemainList.size(); i++) {
+                if (i > 0) names.append(", ");
+                names.append(pemainList.get(i).getNama());
+            }
+            binding.tvLabelPilihAnak.setText("Orang Tua dari: " + names + " • Pilih Anak");
+        } else {
+            binding.tvLabelPilihAnak.setText("Orang Tua dari: " + selected.getNama());
+        }
+    }
+
     private void loadPlayerDashboard(Pemain p) {
         if (p == null) return;
+
+        int childIdx = pemainList.indexOf(p);
+        binding.cardProfilAnak.setVisibility(View.VISIBLE);
+        InitialsHelper.applyAvatarStyle(binding.tvChildAvatar, p.getNama(), Math.max(0, childIdx));
+        binding.tvChildName.setText(p.getNama());
+        String posisi = (p.getPosisi() != null && !p.getPosisi().isEmpty()) ? p.getPosisi() : "Pemain";
+        binding.tvChildMeta.setText(posisi + " • " + p.getNamaTim());
+        if (p.getTglLahir() != null && !p.getTglLahir().isEmpty()) {
+            binding.tvChildBirth.setVisibility(View.VISIBLE);
+            binding.tvChildBirth.setText("Lahir: " + DateUtils.formatShort(p.getTglLahir()));
+        } else {
+            binding.tvChildBirth.setVisibility(View.GONE);
+        }
+        binding.tvChildNumber.setText(p.getNoPunggung() > 0 ? "#" + p.getNoPunggung() : "-");
 
         repository.getJadwalByTim(p.getTimId(), new AcademyRepository.DataCallback<List<Jadwal>>() {
             @Override

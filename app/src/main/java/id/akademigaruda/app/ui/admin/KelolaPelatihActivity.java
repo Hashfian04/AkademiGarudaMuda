@@ -3,6 +3,7 @@ package id.akademigaruda.app.ui.admin;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
@@ -89,6 +90,9 @@ public class KelolaPelatihActivity extends AppCompatActivity {
             } else if (id == R.id.nav_admin_tim) {
                 navigateTab(KelolaTimActivity.class);
                 return true;
+            } else if (id == R.id.nav_admin_ortu) {
+                navigateTab(KelolaOrtuActivity.class);
+                return true;
             }
             return false;
         });
@@ -124,6 +128,7 @@ public class KelolaPelatihActivity extends AppCompatActivity {
         binding.tvFormTitle.setText("Edit Pelatih");
         binding.btnResetForm.setVisibility(View.VISIBLE);
         binding.btnSimpan.setText("Perbarui Pelatih");
+        binding.tilPassword.setVisibility(View.GONE);
         binding.etNama.setText(p.getNama());
         binding.etEmail.setText(p.getEmail());
         binding.etNoHp.setText(p.getNoHp());
@@ -135,8 +140,10 @@ public class KelolaPelatihActivity extends AppCompatActivity {
         binding.tvFormTitle.setText("Tambah Pelatih Baru");
         binding.btnResetForm.setVisibility(View.GONE);
         binding.btnSimpan.setText(R.string.btn_simpan_pelatih);
+        binding.tilPassword.setVisibility(View.VISIBLE);
         binding.etNama.setText("");
         binding.etEmail.setText("");
+        binding.etPassword.setText("");
         binding.etNoHp.setText("");
         binding.actLisensi.setText(Constants.LISENSI_LIST[2], false);
     }
@@ -144,11 +151,21 @@ public class KelolaPelatihActivity extends AppCompatActivity {
     private void savePelatih() {
         String nama = textOf(binding.etNama);
         String email = textOf(binding.etEmail);
+        String password = textOf(binding.etPassword);
         String noHp = textOf(binding.etNoHp);
         String lisensi = binding.actLisensi.getText().toString().trim();
 
         if (TextUtils.isEmpty(nama) || TextUtils.isEmpty(email) || TextUtils.isEmpty(noHp)) {
             Toast.makeText(this, "Nama, email, dan nomor HP wajib diisi", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, R.string.login_error_email, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean isNewUser = editingPelatih == null || TextUtils.isEmpty(editingPelatih.getUserId());
+        if (isNewUser && !password.isEmpty() && password.length() < 6) {
+            Toast.makeText(this, "Kata sandi minimal 6 karakter", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -157,11 +174,14 @@ public class KelolaPelatihActivity extends AppCompatActivity {
         pelatih.setLisensi(lisensi);
 
         binding.btnSimpan.setEnabled(false);
-        repository.savePelatih(pelatih, nama, email, new AcademyRepository.VoidCallback() {
+        repository.savePelatih(pelatih, nama, email, password, new AcademyRepository.VoidCallback() {
             @Override
             public void onSuccess() {
                 binding.btnSimpan.setEnabled(true);
-                Toast.makeText(KelolaPelatihActivity.this, "Data pelatih tersimpan", Toast.LENGTH_SHORT).show();
+                String msg = isNewUser
+                        ? "Pelatih & akun login tersimpan"
+                        : "Data pelatih diperbarui";
+                Toast.makeText(KelolaPelatihActivity.this, msg, Toast.LENGTH_SHORT).show();
                 resetForm();
                 loadPelatih();
             }

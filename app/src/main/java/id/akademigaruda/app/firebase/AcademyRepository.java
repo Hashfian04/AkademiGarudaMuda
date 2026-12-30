@@ -154,6 +154,45 @@ public class AcademyRepository {
                 .addOnFailureListener(e -> callback.onError("Gagal memuat data user: " + e.getLocalizedMessage()));
     }
 
+    public void saveOrtu(User ortu, String password, DataCallback<User> callback) {
+        if (!ensureReady(callback)) return;
+        ortu.setRole(User.ROLE_ORTU);
+        boolean newUser = ortu.getId() == null || ortu.getId().isEmpty();
+        if (newUser) {
+            FirebaseAuthHelper.createAuthAccount(ortu.getEmail(), password, new FirebaseAuthHelper.CreateAccountCallback() {
+                @Override
+                public void onSuccess(String uid) {
+                    ortu.setId(uid);
+                    db.collection(FirestoreCollections.USERS)
+                            .document(uid)
+                            .set(ortu)
+                            .addOnSuccessListener(v -> callback.onSuccess(ortu))
+                            .addOnFailureListener(e -> callback.onError("Akun login dibuat, namun gagal menyimpan profil orang tua: " + e.getLocalizedMessage()));
+                }
+
+                @Override
+                public void onError(String message) {
+                    callback.onError(message);
+                }
+            });
+        } else {
+            db.collection(FirestoreCollections.USERS)
+                    .document(ortu.getId())
+                    .set(ortu)
+                    .addOnSuccessListener(v -> callback.onSuccess(ortu))
+                    .addOnFailureListener(e -> callback.onError("Gagal memperbarui data orang tua: " + e.getLocalizedMessage()));
+        }
+    }
+
+    public void deleteOrtu(String ortuId, VoidCallback callback) {
+        if (!ensureReady(callback)) return;
+        db.collection(FirestoreCollections.USERS)
+                .document(ortuId)
+                .delete()
+                .addOnSuccessListener(v -> callback.onSuccess())
+                .addOnFailureListener(e -> callback.onError("Gagal menghapus orang tua: " + e.getLocalizedMessage()));
+    }
+
     // ==================== PELATIH ====================
 
     public void getAllPelatih(DataCallback<List<Pelatih>> callback) {
@@ -203,6 +242,10 @@ public class AcademyRepository {
     }
 
     public void savePelatih(Pelatih pelatih, String nama, String email, VoidCallback callback) {
+        savePelatih(pelatih, nama, email, null, callback);
+    }
+
+    public void savePelatih(Pelatih pelatih, String nama, String email, String password, VoidCallback callback) {
         if (!ensureReady(callback)) return;
 
         boolean isNew = pelatih.getId() == null || pelatih.getId().isEmpty();
@@ -213,15 +256,30 @@ public class AcademyRepository {
 
         String userId = pelatih.getUserId();
         boolean newUser = userId == null || userId.isEmpty();
-        DocumentReference userRef = newUser
-                ? db.collection(FirestoreCollections.USERS).document()
-                : db.collection(FirestoreCollections.USERS).document(userId);
-        pelatih.setUserId(userRef.getId());
+        if (newUser) {
+            FirebaseAuthHelper.createAuthAccount(email, password, new FirebaseAuthHelper.CreateAccountCallback() {
+                @Override
+                public void onSuccess(String uid) {
+                    pelatih.setUserId(uid);
+                    DocumentReference userRef = db.collection(FirestoreCollections.USERS).document(uid);
+                    User user = new User(uid, email, nama, User.ROLE_PELATIH);
+                    Tasks.whenAll(userRef.set(user), pelatihRef.set(pelatih))
+                            .addOnSuccessListener(v -> callback.onSuccess())
+                            .addOnFailureListener(e -> callback.onError("Akun login dibuat, namun gagal menyimpan pelatih: " + e.getLocalizedMessage()));
+                }
 
-        User user = new User(userRef.getId(), email, nama, User.ROLE_PELATIH);
-        Tasks.whenAll(userRef.set(user), pelatihRef.set(pelatih))
-                .addOnSuccessListener(v -> callback.onSuccess())
-                .addOnFailureListener(e -> callback.onError("Gagal menyimpan pelatih: " + e.getLocalizedMessage()));
+                @Override
+                public void onError(String message) {
+                    callback.onError(message);
+                }
+            });
+        } else {
+            DocumentReference userRef = db.collection(FirestoreCollections.USERS).document(userId);
+            User user = new User(userId, email, nama, User.ROLE_PELATIH);
+            Tasks.whenAll(userRef.set(user), pelatihRef.set(pelatih))
+                    .addOnSuccessListener(v -> callback.onSuccess())
+                    .addOnFailureListener(e -> callback.onError("Gagal menyimpan pelatih: " + e.getLocalizedMessage()));
+        }
     }
 
     public void deletePelatih(String pelatihId, VoidCallback callback) {
@@ -339,19 +397,58 @@ public class AcademyRepository {
 
         Task<QuerySnapshot> tPemain = db.collection(FirestoreCollections.PEMAIN)
                 .whereEqualTo(field, userId).get();
-        Task<QuerySnapshot> tUsers = db.collection(FirestoreCollections.USERS).get();
         Task<QuerySnapshot> tTim = db.collection(FirestoreCollections.TIM).get();
 
-        Tasks.whenAllSuccess(tPemain, tUsers, tTim)
+        Tasks.whenAllSuccess(tPemain, tTim)
                 .addOnSuccessListener(results -> {
-                    Map<String, User> userMap = mapUsers((QuerySnapshot) results.get(1));
-                    Map<String, Tim> timMap = mapTim((QuerySnapshot) results.get(2));
-                    callback.onSuccess(enrichPemainList(((QuerySnapshot) results.get(0)).getDocuments(), userMap, timMap));
+                    QuerySnapshot pemainSnap = (QuerySnapshot) results.get(0);
+                    Map<String, Tim> timMap = mapTim((QuerySnapshot) results.get(1));
+                    List<DocumentSnapshot> docs = pemainSnap.getDocuments();
+                    if (docs.isEmpty()) {
+                        callback.onSuccess(new ArrayList<>());
+                        return;
+                    }
+
+                    List<Task<DocumentSnapshot>> userTasks = new ArrayList<>();
+                    for (DocumentSnapshot d : docs) {
+                        Pemain p = d.toObject(Pemain.class);
+                        if (p != null && p.getUserId() != null && !p.getUserId().isEmpty()) {
+                            userTasks.add(db.collection(FirestoreCollections.USERS)
+                                    .document(p.getUserId()).get()
+                                    .continueWith(task -> task.isSuccessful() ? task.getResult() : null));
+                        }
+                    }
+
+                    if (userTasks.isEmpty()) {
+                        callback.onSuccess(enrichPemainList(docs, new HashMap<>(), timMap));
+                        return;
+                    }
+
+                    Tasks.whenAllSuccess(userTasks)
+                            .addOnSuccessListener(userResults -> {
+                                Map<String, User> userMap = new HashMap<>();
+                                for (Object obj : userResults) {
+                                    DocumentSnapshot uDoc = (DocumentSnapshot) obj;
+                                    if (uDoc != null && uDoc.exists()) {
+                                        User u = uDoc.toObject(User.class);
+                                        if (u != null) {
+                                            if (u.getId() == null) u.setId(uDoc.getId());
+                                            userMap.put(u.getId(), u);
+                                        }
+                                    }
+                                }
+                                callback.onSuccess(enrichPemainList(docs, userMap, timMap));
+                            })
+                            .addOnFailureListener(e -> callback.onSuccess(enrichPemainList(docs, new HashMap<>(), timMap)));
                 })
                 .addOnFailureListener(e -> callback.onError("Gagal memuat profil pemain: " + e.getLocalizedMessage()));
     }
 
     public void savePemain(Pemain pemain, String nama, String email, VoidCallback callback) {
+        savePemain(pemain, nama, email, null, callback);
+    }
+
+    public void savePemain(Pemain pemain, String nama, String email, String password, VoidCallback callback) {
         if (!ensureReady(callback)) return;
 
         boolean isNew = pemain.getId() == null || pemain.getId().isEmpty();
@@ -362,15 +459,30 @@ public class AcademyRepository {
 
         String userId = pemain.getUserId();
         boolean newUser = userId == null || userId.isEmpty();
-        DocumentReference userRef = newUser
-                ? db.collection(FirestoreCollections.USERS).document()
-                : db.collection(FirestoreCollections.USERS).document(userId);
-        pemain.setUserId(userRef.getId());
+        if (newUser) {
+            FirebaseAuthHelper.createAuthAccount(email, password, new FirebaseAuthHelper.CreateAccountCallback() {
+                @Override
+                public void onSuccess(String uid) {
+                    pemain.setUserId(uid);
+                    DocumentReference userRef = db.collection(FirestoreCollections.USERS).document(uid);
+                    User user = new User(uid, email, nama, User.ROLE_PEMAIN);
+                    Tasks.whenAll(userRef.set(user), pemainRef.set(pemain))
+                            .addOnSuccessListener(v -> callback.onSuccess())
+                            .addOnFailureListener(e -> callback.onError("Akun login dibuat, namun gagal menyimpan pemain: " + e.getLocalizedMessage()));
+                }
 
-        User user = new User(userRef.getId(), email, nama, User.ROLE_PEMAIN);
-        Tasks.whenAll(userRef.set(user), pemainRef.set(pemain))
-                .addOnSuccessListener(v -> callback.onSuccess())
-                .addOnFailureListener(e -> callback.onError("Gagal menyimpan pemain: " + e.getLocalizedMessage()));
+                @Override
+                public void onError(String message) {
+                    callback.onError(message);
+                }
+            });
+        } else {
+            DocumentReference userRef = db.collection(FirestoreCollections.USERS).document(userId);
+            User user = new User(userId, email, nama, User.ROLE_PEMAIN);
+            Tasks.whenAll(userRef.set(user), pemainRef.set(pemain))
+                    .addOnSuccessListener(v -> callback.onSuccess())
+                    .addOnFailureListener(e -> callback.onError("Gagal menyimpan pemain: " + e.getLocalizedMessage()));
+        }
     }
 
     public void deletePemain(String pemainId, VoidCallback callback) {
@@ -473,13 +585,15 @@ public class AcademyRepository {
         Task<QuerySnapshot> tNilai = db.collection(FirestoreCollections.PENILAIAN)
                 .whereEqualTo("pemain_id", pemainId).get();
         Task<QuerySnapshot> tPelatih = db.collection(FirestoreCollections.PELATIH).get();
-        Task<QuerySnapshot> tUsers = db.collection(FirestoreCollections.USERS).get();
+        Task<QuerySnapshot> tUsers = db.collection(FirestoreCollections.USERS).get()
+                .continueWith(task -> task.isSuccessful() ? task.getResult() : null);
         Task<QuerySnapshot> tJadwal = db.collection(FirestoreCollections.JADWAL).get();
         Task<QuerySnapshot> tTim = db.collection(FirestoreCollections.TIM).get();
 
         Tasks.whenAllSuccess(tNilai, tPelatih, tUsers, tJadwal, tTim)
                 .addOnSuccessListener(results -> {
-                    Map<String, User> userMap = mapUsers((QuerySnapshot) results.get(2));
+                    QuerySnapshot usersSnap = (QuerySnapshot) results.get(2);
+                    Map<String, User> userMap = usersSnap != null ? mapUsers(usersSnap) : new HashMap<>();
                     Map<String, Tim> timMap = mapTim((QuerySnapshot) results.get(4));
 
                     Map<String, String> pelatihMap = new HashMap<>();
@@ -488,7 +602,12 @@ public class AcademyRepository {
                         if (p == null) continue;
                         String id = p.getId() != null ? p.getId() : d.getId();
                         User u = userMap.get(p.getUserId());
-                        pelatihMap.put(id, u != null ? u.getNama() : "Pelatih Akademi");
+                        String label = (u != null && u.getNama() != null && !u.getNama().isEmpty())
+                                ? u.getNama()
+                                : (p.getLisensi() != null && !p.getLisensi().isEmpty()
+                                        ? "Pelatih (" + p.getLisensi() + ")"
+                                        : "Pelatih Akademi");
+                        pelatihMap.put(id, label);
                     }
 
                     Map<String, String> jadwalMap = new HashMap<>();
@@ -558,6 +677,11 @@ public class AcademyRepository {
             if (u != null) {
                 p.setNama(u.getNama());
                 p.setEmail(u.getEmail());
+            } else {
+                String docNama = d.getString("nama");
+                if (docNama != null && !docNama.isEmpty()) {
+                    p.setNama(docNama);
+                }
             }
             User ortu = userMap.get(p.getOrtuId());
             if (ortu != null) {

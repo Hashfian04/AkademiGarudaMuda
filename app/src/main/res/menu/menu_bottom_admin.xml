@@ -16,4 +16,8 @@
         android:id="@+id/nav_admin_tim"
         android:icon="@drawable/ic_shield"
         android:title="@string/nav_tim" />
+    <item
+        android:id="@+id/nav_admin_ortu"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_ortu" />
 </menu>

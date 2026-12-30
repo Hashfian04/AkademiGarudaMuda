@@ -153,6 +153,25 @@
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilPassword"
+                            style="@style/Widget.Garuda.TextInputLayout"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:hint="@string/label_password_akun"
+                            app:endIconMode="password_toggle"
+                            app:helperText="@string/helper_password_default"
+                            app:startIconDrawable="@drawable/ic_lock"
+                            app:startIconTint="@color/on_surface_variant">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/etPassword"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPassword" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
                             style="@style/Widget.Garuda.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

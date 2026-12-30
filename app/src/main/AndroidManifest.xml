@@ -44,6 +44,10 @@
             android:name=".ui.admin.KelolaTimActivity"
             android:exported="false"
             android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".ui.admin.KelolaOrtuActivity"
+            android:exported="false"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <!-- Modul Jadwal (Admin & Pelatih) -->
         <activity

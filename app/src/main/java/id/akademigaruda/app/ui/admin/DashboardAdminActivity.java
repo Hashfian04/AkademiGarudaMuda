@@ -44,6 +44,8 @@ public class DashboardAdminActivity extends AppCompatActivity {
                 startActivity(new Intent(this, KelolaTimActivity.class)));
         binding.cardMenuJadwal.setOnClickListener(v ->
                 startActivity(new Intent(this, DaftarJadwalActivity.class)));
+        binding.cardMenuOrtu.setOnClickListener(v ->
+                startActivity(new Intent(this, KelolaOrtuActivity.class)));
         binding.cardSesiTerdekat.setOnClickListener(v ->
                 startActivity(new Intent(this, DaftarJadwalActivity.class)));
 
@@ -73,6 +75,9 @@ public class DashboardAdminActivity extends AppCompatActivity {
                 return true;
             } else if (id == R.id.nav_admin_tim) {
                 navigateTab(KelolaTimActivity.class);
+                return true;
+            } else if (id == R.id.nav_admin_ortu) {
+                navigateTab(KelolaOrtuActivity.class);
                 return true;
             }
             return false;

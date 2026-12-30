@@ -104,6 +104,9 @@ public class DaftarPemainActivity extends AppCompatActivity {
             } else if (id == R.id.nav_admin_tim) {
                 navigateTab(KelolaTimActivity.class);
                 return true;
+            } else if (id == R.id.nav_admin_ortu) {
+                navigateTab(KelolaOrtuActivity.class);
+                return true;
             }
             return false;
         });

@@ -2,14 +2,20 @@ package id.akademigaruda.app.ui.admin;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.text.InputType;
 import android.text.TextUtils;
+import android.util.Patterns;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -18,6 +24,7 @@ import java.util.List;
 import id.akademigaruda.app.R;
 import id.akademigaruda.app.databinding.ActivityFormPemainBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
+import id.akademigaruda.app.firebase.FirebaseAuthHelper;
 import id.akademigaruda.app.model.Pemain;
 import id.akademigaruda.app.model.Tim;
 import id.akademigaruda.app.model.User;
@@ -57,6 +64,7 @@ public class FormPemainActivity extends AppCompatActivity {
         if (editingPemain != null) {
             binding.tvTitle.setText("Edit Pemain");
             binding.btnHapus.setVisibility(View.VISIBLE);
+            binding.tilPassword.setVisibility(View.GONE);
             binding.etNama.setText(editingPemain.getNama());
             binding.etEmail.setText(editingPemain.getEmail());
             binding.etTglLahir.setText(editingPemain.getTglLahir());
@@ -67,11 +75,13 @@ public class FormPemainActivity extends AppCompatActivity {
         } else {
             binding.tvTitle.setText("Tambah Pemain");
             binding.btnHapus.setVisibility(View.GONE);
+            binding.tilPassword.setVisibility(View.VISIBLE);
             binding.actPosisi.setText(Constants.POSISI_LIST[0], false);
         }
 
         loadTimAndOrtu();
 
+        binding.btnTambahOrtu.setOnClickListener(v -> showAddOrtuDialog());
         binding.btnSimpan.setOnClickListener(v -> savePemain());
         binding.btnHapus.setOnClickListener(v -> confirmDelete());
     }
@@ -148,12 +158,22 @@ public class FormPemainActivity extends AppCompatActivity {
     private void savePemain() {
         String nama = textOf(binding.etNama);
         String email = textOf(binding.etEmail);
+        String password = textOf(binding.etPassword);
         String tglLahir = textOf(binding.etTglLahir);
         String noStr = textOf(binding.etNoPunggung);
         String posisi = binding.actPosisi.getText().toString().trim();
 
         if (TextUtils.isEmpty(nama) || TextUtils.isEmpty(email) || TextUtils.isEmpty(noStr)) {
             Toast.makeText(this, "Nama, email, dan nomor punggung wajib diisi", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            Toast.makeText(this, R.string.login_error_email, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean isNewUser = editingPemain == null || TextUtils.isEmpty(editingPemain.getUserId());
+        if (isNewUser && !password.isEmpty() && password.length() < 6) {
+            Toast.makeText(this, "Kata sandi minimal 6 karakter", Toast.LENGTH_SHORT).show();
             return;
         }
         if (TextUtils.isEmpty(selectedTimId)) {
@@ -178,11 +198,14 @@ public class FormPemainActivity extends AppCompatActivity {
         pemain.setNoPunggung(noPunggung);
 
         setLoading(true);
-        repository.savePemain(pemain, nama, email, new AcademyRepository.VoidCallback() {
+        repository.savePemain(pemain, nama, email, password, new AcademyRepository.VoidCallback() {
             @Override
             public void onSuccess() {
                 setLoading(false);
-                Toast.makeText(FormPemainActivity.this, "Data pemain berhasil disimpan", Toast.LENGTH_SHORT).show();
+                String msg = isNewUser
+                        ? "Pemain & akun login berhasil disimpan"
+                        : "Data pemain berhasil diperbarui";
+                Toast.makeText(FormPemainActivity.this, msg, Toast.LENGTH_SHORT).show();
                 finish();
             }
 
@@ -192,6 +215,95 @@ public class FormPemainActivity extends AppCompatActivity {
                 Toast.makeText(FormPemainActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void showAddOrtuDialog() {
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(pad, pad / 2, pad, 0);
+
+        TextInputLayout tilNama = new TextInputLayout(this);
+        tilNama.setHint(getString(R.string.label_nama_ortu));
+        TextInputEditText etNamaOrtu = new TextInputEditText(this);
+        etNamaOrtu.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PERSON_NAME);
+        tilNama.addView(etNamaOrtu);
+        container.addView(tilNama);
+
+        TextInputLayout tilEmail = new TextInputLayout(this);
+        tilEmail.setHint(getString(R.string.label_email_akun));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = pad / 2;
+        tilEmail.setLayoutParams(lp);
+        TextInputEditText etEmailOrtu = new TextInputEditText(this);
+        etEmailOrtu.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        tilEmail.addView(etEmailOrtu);
+        container.addView(tilEmail);
+
+        TextInputLayout tilPass = new TextInputLayout(this);
+        tilPass.setHint(getString(R.string.label_password_akun));
+        tilPass.setHelperText(getString(R.string.helper_password_default));
+        tilPass.setEndIconMode(TextInputLayout.END_ICON_PASSWORD_TOGGLE);
+        LinearLayout.LayoutParams lpPass = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lpPass.topMargin = pad / 2;
+        tilPass.setLayoutParams(lpPass);
+        TextInputEditText etPassOrtu = new TextInputEditText(this);
+        etPassOrtu.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        tilPass.addView(etPassOrtu);
+        container.addView(tilPass);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle("Tambah Akun Orang Tua")
+                .setView(container)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String namaOrtu = textOf(etNamaOrtu);
+            String emailOrtu = textOf(etEmailOrtu);
+            String passOrtu = textOf(etPassOrtu);
+
+            if (TextUtils.isEmpty(namaOrtu) || TextUtils.isEmpty(emailOrtu)) {
+                Toast.makeText(this, "Nama dan email orang tua wajib diisi", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!Patterns.EMAIL_ADDRESS.matcher(emailOrtu).matches()) {
+                Toast.makeText(this, R.string.login_error_email, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (!passOrtu.isEmpty() && passOrtu.length() < 6) {
+                Toast.makeText(this, "Kata sandi minimal 6 karakter", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+            User newOrtu = new User(null, emailOrtu, namaOrtu, User.ROLE_ORTU);
+            repository.saveOrtu(newOrtu, passOrtu, new AcademyRepository.DataCallback<User>() {
+                @Override
+                public void onSuccess(User created) {
+                    ortuList.add(created);
+                    ArrayAdapter<User> adapter = new ArrayAdapter<>(
+                            FormPemainActivity.this, android.R.layout.simple_dropdown_item_1line, ortuList);
+                    binding.actOrtu.setAdapter(adapter);
+                    selectedOrtuId = created.getId();
+                    binding.actOrtu.setText(created.getDisplayLabel(), false);
+                    String usedPass = passOrtu.isEmpty() ? FirebaseAuthHelper.DEFAULT_PASSWORD : passOrtu;
+                    Toast.makeText(FormPemainActivity.this,
+                            "Akun orang tua dibuat (sandi: " + usedPass + ")", Toast.LENGTH_LONG).show();
+                    dialog.dismiss();
+                }
+
+                @Override
+                public void onError(String message) {
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                    Toast.makeText(FormPemainActivity.this, message, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }));
+        dialog.show();
     }
 
     private void confirmDelete() {

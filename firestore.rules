@@ -34,9 +34,9 @@ service cloud.firestore {
     // ===== Collection: users =====
     // - Pengguna dapat membaca dokumen dirinya sendiri
     // - Admin dapat membaca & mengelola semua dokumen user
-    // - Pelatih dapat membaca data user (nama pemain / orang tua)
+    // - Pelatih & Orang tua dapat membaca data user (nama pemain / orang tua)
     match /users/{userId} {
-      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin() || isPelatih());
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin() || isPelatih() || isOrtu());
       allow create, update, delete: if isAdmin();
     }
 

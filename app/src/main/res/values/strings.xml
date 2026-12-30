@@ -38,6 +38,8 @@
     <string name="menu_pemain_sub">Daftar, posisi &amp; nomor</string>
     <string name="menu_pelatih">Kelola Pelatih</string>
     <string name="menu_pelatih_sub">Akun &amp; lisensi pelatih</string>
+    <string name="menu_ortu">Kelola Orang Tua</string>
+    <string name="menu_ortu_sub">Akun wali untuk pantau anak</string>
     <string name="menu_tim">Kelola Tim</string>
     <string name="menu_tim_sub">Kelompok umur &amp; skuad</string>
     <string name="menu_jadwal">Kelola Jadwal</string>
@@ -49,6 +51,7 @@
     <string name="nav_pemain">Pemain</string>
     <string name="nav_pelatih">Pelatih</string>
     <string name="nav_tim">Tim</string>
+    <string name="nav_ortu">Ortu</string>
     <string name="nav_jadwal">Jadwal</string>
     <string name="nav_penilaian">Penilaian</string>
     <string name="nav_perkembangan">Perkembangan</string>
@@ -60,6 +63,9 @@
     <string name="title_form_pemain">Form Pemain</string>
     <string name="label_nama_pemain">Nama Pemain</string>
     <string name="label_email_akun">Email Akun</string>
+    <string name="label_password_akun">Kata Sandi Akun</string>
+    <string name="helper_password_default">Minimal 6 karakter (kosongkan untuk sandi default: garuda123)</string>
+    <string name="btn_tambah_ortu_inline">+ Tambah Akun Orang Tua Baru</string>
     <string name="label_tgl_lahir">Tanggal Lahir</string>
     <string name="label_no_punggung">Nomor Punggung</string>
     <string name="label_posisi">Posisi</string>
@@ -76,6 +82,14 @@
     <string name="label_lisensi">Lisensi Kepelatihan</string>
     <string name="btn_simpan_pelatih">Simpan Pelatih</string>
     <string name="header_pelatih_aktif">Daftar Pelatih Aktif</string>
+
+    <!-- Kelola Orang Tua -->
+    <string name="title_kelola_ortu">Kelola Orang Tua</string>
+    <string name="subtitle_kelola_ortu">Manajemen akun login orang tua / wali</string>
+    <string name="label_nama_ortu">Nama Orang Tua / Wali</string>
+    <string name="btn_simpan_ortu">Simpan Orang Tua</string>
+    <string name="header_ortu_aktif">Daftar Akun Orang Tua</string>
+    <string name="empty_ortu">Belum ada akun orang tua terdaftar</string>
 
     <!-- Kelola Tim -->
     <string name="title_kelola_tim">Kelola Tim</string>
