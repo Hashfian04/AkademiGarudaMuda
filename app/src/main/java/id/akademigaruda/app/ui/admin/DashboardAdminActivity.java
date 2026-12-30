@@ -12,6 +12,7 @@ import id.akademigaruda.app.databinding.ActivityDashboardAdminBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Jadwal;
 import id.akademigaruda.app.ui.jadwal.DaftarJadwalActivity;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.DateUtils;
 import id.akademigaruda.app.utils.RoleRouter;
 import id.akademigaruda.app.utils.SessionManager;
@@ -63,6 +64,7 @@ public class DashboardAdminActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
+        BottomNavHelper.setupBottomNav(binding.bottomNav);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_admin_beranda) {
@@ -76,9 +78,9 @@ public class DashboardAdminActivity extends AppCompatActivity {
             } else if (id == R.id.nav_admin_tim) {
                 navigateTab(KelolaTimActivity.class);
                 return true;
-            } else if (id == R.id.nav_admin_ortu) {
-                navigateTab(KelolaOrtuActivity.class);
-                return true;
+            } else if (id == R.id.nav_admin_logout) {
+                RoleRouter.showLogoutDialog(this);
+                return false;
             }
             return false;
         });

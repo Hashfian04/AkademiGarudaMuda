@@ -18,6 +18,7 @@ import id.akademigaruda.app.adapter.PemainAdapter;
 import id.akademigaruda.app.databinding.ActivityDaftarPemainBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Pemain;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.RoleRouter;
 
@@ -91,6 +92,7 @@ public class DaftarPemainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
+        BottomNavHelper.setupBottomNav(binding.bottomNav);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_admin_pemain) {
@@ -104,9 +106,9 @@ public class DaftarPemainActivity extends AppCompatActivity {
             } else if (id == R.id.nav_admin_tim) {
                 navigateTab(KelolaTimActivity.class);
                 return true;
-            } else if (id == R.id.nav_admin_ortu) {
-                navigateTab(KelolaOrtuActivity.class);
-                return true;
+            } else if (id == R.id.nav_admin_logout) {
+                RoleRouter.showLogoutDialog(this);
+                return false;
             }
             return false;
         });

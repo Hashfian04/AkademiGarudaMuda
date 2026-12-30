@@ -11,6 +11,9 @@ public final class Constants {
     public static final String EXTRA_PEMAIN_NAMA = "extra_pemain_nama";
     public static final String EXTRA_PEMAIN_TIM = "extra_pemain_tim";
     public static final String EXTRA_JADWAL = "extra_jadwal";
+    public static final String EXTRA_PELATIH = "extra_pelatih";
+    public static final String EXTRA_TIM = "extra_tim";
+    public static final String EXTRA_ORTU = "extra_ortu";
     public static final String EXTRA_READ_ONLY = "extra_read_only";
     public static final String EXTRA_FROM_ROLE = "extra_from_role";
 

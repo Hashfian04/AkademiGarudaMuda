@@ -25,8 +25,10 @@ import id.akademigaruda.app.adapter.PenilaianHistoryAdapter;
 import id.akademigaruda.app.databinding.ActivityPerkembanganPemainBinding;
 import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Penilaian;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
+import id.akademigaruda.app.utils.RoleRouter;
 
 public class PerkembanganPemainActivity extends AppCompatActivity {
 
@@ -63,11 +65,15 @@ public class PerkembanganPemainActivity extends AppCompatActivity {
         binding.swipeRefresh.setOnRefreshListener(this::loadData);
 
         binding.bottomNav.setSelectedItemId(R.id.nav_pemain_perkembangan);
+        BottomNavHelper.setupBottomNav(binding.bottomNav);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_pemain_beranda) {
                 finish();
                 return true;
+            } else if (id == R.id.nav_pemain_logout) {
+                RoleRouter.showLogoutDialog(this);
+                return false;
             }
             return id == R.id.nav_pemain_perkembangan;
         });

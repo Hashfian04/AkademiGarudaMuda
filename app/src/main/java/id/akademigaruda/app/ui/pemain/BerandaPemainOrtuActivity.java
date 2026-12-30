@@ -20,6 +20,7 @@ import id.akademigaruda.app.firebase.AcademyRepository;
 import id.akademigaruda.app.model.Jadwal;
 import id.akademigaruda.app.model.Pemain;
 import id.akademigaruda.app.model.Penilaian;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
 import id.akademigaruda.app.utils.InitialsHelper;
@@ -68,6 +69,7 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
+        BottomNavHelper.setupBottomNav(binding.bottomNav);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_pemain_beranda) {
@@ -75,6 +77,9 @@ public class BerandaPemainOrtuActivity extends AppCompatActivity {
             } else if (id == R.id.nav_pemain_perkembangan) {
                 openPerkembangan();
                 return true;
+            } else if (id == R.id.nav_pemain_logout) {
+                RoleRouter.showLogoutDialog(this);
+                return false;
             }
             return false;
         });

@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/nav_admin_beranda"
-        android:icon="@drawable/ic_home"
-        android:title="@string/nav_beranda" />
-    <item
         android:id="@+id/nav_admin_pemain"
         android:icon="@drawable/ic_groups"
         android:title="@string/nav_pemain" />
@@ -13,11 +9,15 @@
         android:icon="@drawable/ic_sports"
         android:title="@string/nav_pelatih" />
     <item
+        android:id="@+id/nav_admin_beranda"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_beranda" />
+    <item
         android:id="@+id/nav_admin_tim"
         android:icon="@drawable/ic_shield"
         android:title="@string/nav_tim" />
     <item
-        android:id="@+id/nav_admin_ortu"
-        android:icon="@drawable/ic_person"
-        android:title="@string/nav_ortu" />
+        android:id="@+id/nav_admin_logout"
+        android:icon="@drawable/ic_logout"
+        android:title="@string/action_logout" />
 </menu>

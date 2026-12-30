@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/nav_pelatih_beranda"
-        android:icon="@drawable/ic_home"
-        android:title="@string/nav_beranda" />
+        android:id="@+id/nav_pelatih_pemain"
+        android:icon="@drawable/ic_groups"
+        android:title="@string/nav_pemain" />
     <item
         android:id="@+id/nav_pelatih_jadwal"
         android:icon="@drawable/ic_calendar"
         android:title="@string/nav_jadwal" />
     <item
+        android:id="@+id/nav_pelatih_beranda"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_beranda" />
+    <item
         android:id="@+id/nav_pelatih_penilaian"
         android:icon="@drawable/ic_rate_review"
         android:title="@string/nav_penilaian" />
+    <item
+        android:id="@+id/nav_pelatih_logout"
+        android:icon="@drawable/ic_logout"
+        android:title="@string/action_logout" />
 </menu>

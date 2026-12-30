@@ -20,8 +20,10 @@ import id.akademigaruda.app.model.Jadwal;
 import id.akademigaruda.app.model.Pelatih;
 import id.akademigaruda.app.model.Pemain;
 import id.akademigaruda.app.model.Tim;
+import id.akademigaruda.app.ui.admin.DaftarPemainActivity;
 import id.akademigaruda.app.ui.jadwal.DaftarJadwalActivity;
 import id.akademigaruda.app.ui.jadwal.FormJadwalActivity;
+import id.akademigaruda.app.utils.BottomNavHelper;
 import id.akademigaruda.app.utils.Constants;
 import id.akademigaruda.app.utils.DateUtils;
 import id.akademigaruda.app.utils.RoleRouter;
@@ -85,9 +87,13 @@ public class DashboardPelatihActivity extends AppCompatActivity {
     }
 
     private void setupBottomNav() {
+        BottomNavHelper.setupBottomNav(binding.bottomNav);
         binding.bottomNav.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_pelatih_beranda) {
+                return true;
+            } else if (id == R.id.nav_pelatih_pemain) {
+                startActivity(new Intent(this, DaftarPemainActivity.class));
                 return true;
             } else if (id == R.id.nav_pelatih_jadwal) {
                 startActivity(new Intent(this, DaftarJadwalActivity.class));
@@ -95,6 +101,9 @@ public class DashboardPelatihActivity extends AppCompatActivity {
             } else if (id == R.id.nav_pelatih_penilaian) {
                 startActivity(new Intent(this, InputPenilaianActivity.class));
                 return true;
+            } else if (id == R.id.nav_pelatih_logout) {
+                RoleRouter.showLogoutDialog(this);
+                return false;
             }
             return false;
         });
