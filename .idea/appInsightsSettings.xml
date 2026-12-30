@@ -9,9 +9,9 @@
               <option name="connection">
                 <ConnectionSetting>
                   <option name="appId" value="id.akademigaruda.app" />
-                  <option name="mobileSdkAppId" value="1:485270010438:android:c1be8485f5021f45aaa847" />
-                  <option name="projectId" value="id-akademigaruda-app" />
-                  <option name="projectNumber" value="485270010438" />
+                  <option name="mobileSdkAppId" value="1:624715816542:android:71708c860b2a9363041ecf" />
+                  <option name="projectId" value="akademi-garuda-muda" />
+                  <option name="projectNumber" value="624715816542" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
